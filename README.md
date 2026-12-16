@@ -10,6 +10,7 @@
   <a href="https://app.stowapp.app/">Website</a> ·
   <a href="https://stowapp.app/">Launch Web App</a> ·
   <a href="https://github.com/jacob-keith/packready/wiki">Developer Wiki</a>
+   · <a href="docs/USER_GUIDE.md">User Guide</a>
 </p>
 
 <p align="center">
@@ -155,6 +156,7 @@ docs/       Project documentation
 | Resource | Description |
 | --- | --- |
 | [Developer Wiki](https://github.com/jacob-keith/packready/wiki) | Technical documentation |
+| [User Guide](docs/USER_GUIDE.md) | Step-by-step application instructions, FAQs and troubleshooting |
 | [User Research](docs/UserResearch.md) | Survey findings and design decisions |
 | [User Personas](docs/PERSONAS.md) | Target audiences and user needs |
 | [Business Plan](docs/BUSINESSPLAN.md) | Lean Canvas and business strategy |
