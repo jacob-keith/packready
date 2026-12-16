@@ -6,7 +6,6 @@ import '/components/navigation/pack_ready_tab_bar/pack_ready_tab_bar_widget.dart
 import '/components/trips_&_weather/pack_header/pack_header_widget.dart';
 import '/components/trips_&_weather/ratingmetric/ratingmetric_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
-import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_styled_border.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -27,8 +26,8 @@ import 'package:provider/provider.dart';
 class MainscreenModel extends FlutterFlowModel<MainscreenWidget> {
   ///  State fields for stateful widgets in this page.
 
-  // Model for Dark Mode Profile Header.
-  late PackHeaderModel darkModeProfileHeaderModel;
+  // Model for Home Profile Header.
+  late PackHeaderModel homeProfileHeaderModel;
   // Model for HomeWeekSelection.
   late HomeWeekSelectionModel homeWeekSelectionModel;
   // State field(s) for HomeTripCarousel widget.
@@ -42,7 +41,7 @@ class MainscreenModel extends FlutterFlowModel<MainscreenWidget> {
 
   @override
   void initState(BuildContext context) {
-    darkModeProfileHeaderModel = createModel(context, () => PackHeaderModel());
+    homeProfileHeaderModel = createModel(context, () => PackHeaderModel());
     homeWeekSelectionModel =
         createModel(context, () => HomeWeekSelectionModel());
     homeChecklistSelectionModel =
@@ -52,7 +51,7 @@ class MainscreenModel extends FlutterFlowModel<MainscreenWidget> {
 
   @override
   void dispose() {
-    darkModeProfileHeaderModel.dispose();
+    homeProfileHeaderModel.dispose();
     homeWeekSelectionModel.dispose();
     homeChecklistSelectionModel.dispose();
     packReadyTabBarModel.dispose();

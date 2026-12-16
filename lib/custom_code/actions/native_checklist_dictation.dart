@@ -11,6 +11,8 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+import '/custom_code/actions/save_ai_preference.dart'
+    show SuggestionAccess, AiSuggestionsDisabled;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -107,11 +109,12 @@ class _ChecklistVoice {
         finish(error: 'No audio was recorded. Try again.');
         return;
       }
-      final response = await FirebaseFunctions.instanceFor(
-        region: 'us-central1',
-      ).httpsCallable('packReadyAiTranscribe').call<Map<String, dynamic>>({
-        'audio': base64Encode(_voiceWav(samples)),
-      });
+      final response = await SuggestionAccess.run(() =>
+          FirebaseFunctions.instanceFor(
+            region: 'us-central1',
+          ).httpsCallable('packReadyAiTranscribe').call<Map<String, dynamic>>({
+            'audio': base64Encode(_voiceWav(samples)),
+          }));
       if (!current) return;
       final text = (response.data['text'] as String).trim();
       if (text.isEmpty) {
@@ -119,6 +122,8 @@ class _ChecklistVoice {
       } else {
         finish(transcript: text);
       }
+    } on AiSuggestionsDisabled {
+      finish(error: AiSuggestionsDisabled.message);
     } on FirebaseFunctionsException catch (error) {
       finish(
         error:
@@ -152,6 +157,20 @@ Future<String> nativeChecklistDictation(BuildContext context, bool stop) async {
   final uid = FirebaseAuth.instance.currentUser?.uid;
   if (uid == null) {
     _voiceError(context, 'Sign in to record a prompt.');
+    return '';
+  }
+  try {
+    await SuggestionAccess.requireEnabled(uid);
+  } on AiSuggestionsDisabled {
+    if (context.mounted) _voiceError(context, AiSuggestionsDisabled.message);
+    return '';
+  } catch (_) {
+    if (context.mounted)
+      _voiceError(context,
+          'Could not verify AI access. Check your connection and try again.');
+    return '';
+  }
+  if (!context.mounted) {
     return '';
   }
   FocusScope.of(context).unfocus();

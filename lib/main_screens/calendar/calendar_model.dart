@@ -8,8 +8,10 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
+import '/app_events/index.dart';
 import '/custom_code/actions/index.dart' as actions;
 import 'calendar_widget.dart' show CalendarWidget;
+import 'dart:async';
 import 'package:easy_debounce/easy_debounce.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -46,6 +48,9 @@ class CalendarModel extends FlutterFlowModel<CalendarWidget> {
   String? calendarAppleColor = '';
 
   ///  State fields for stateful widgets in this page.
+
+  // Subscription for local app event CalendarActivatedEvent
+  StreamSubscription<CalendarActivatedEvent>? calendarActivatedSubscription;
 
   // Stores action output result for [Custom Action - calendarStudio] action in Calendar widget.
   CalendarStudioViewStruct? loadedCalendar;
@@ -118,6 +123,9 @@ class CalendarModel extends FlutterFlowModel<CalendarWidget> {
 
   @override
   void dispose() {
+    // Cancel the subscription for local app event CalendarActivatedEvent
+    calendarActivatedSubscription?.cancel();
+
     calendarAppleUrlFocusNode?.dispose();
     calendarAppleUrlTextController?.dispose();
 
@@ -128,5 +136,30 @@ class CalendarModel extends FlutterFlowModel<CalendarWidget> {
     calendarAppleColorTextController?.dispose();
 
     packReadyTabBarModel.dispose();
+  }
+
+  /// Action blocks.
+  /// Reload packing lists for the selected date and view.
+  Future reloadCalendarLists(BuildContext context) async {
+    CalendarStudioViewStruct? activatedCalendar;
+
+    if (!calendarBusy!) {
+      calendarBusy = true;
+      calendarDetailsOpen = false;
+      updatePage(() {});
+      activatedCalendar = await actions.calendarStudio(
+        context,
+        'mode',
+        calendarView?.date,
+        calendarMonth,
+        '',
+        '',
+        '',
+      );
+      calendarView = activatedCalendar;
+      updatePage(() {});
+      calendarBusy = false;
+      updatePage(() {});
+    }
   }
 }

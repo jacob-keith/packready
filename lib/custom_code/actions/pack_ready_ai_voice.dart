@@ -11,15 +11,11 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
-// Automatic FlutterFlow imports
-import '/backend/backend.dart';
-import '/backend/schema/structs/index.dart';
-import '/flutter_flow/flutter_flow_util.dart';
+import '/custom_code/actions/save_ai_preference.dart'
+    show SuggestionAccess, AiSuggestionsDisabled;
 import '/custom_code/actions/index.dart';
 import '/flutter_flow/custom_functions.dart';
 import 'package:flutter/material.dart';
-// Begin custom action code
-// DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 import 'dart:async';
 import 'dart:convert';
@@ -57,6 +53,18 @@ Future<PackReadyAiVoiceResultStruct> packReadyAiVoice(
     await _capture!.finish();
   }
   if (!context.mounted) return PackReadyAiVoiceResultStruct();
+  try {
+    await SuggestionAccess.requireEnabled(uid);
+  } on AiSuggestionsDisabled {
+    return PackReadyAiVoiceResultStruct(error: AiSuggestionsDisabled.message);
+  } catch (_) {
+    return PackReadyAiVoiceResultStruct(
+        error:
+            'Could not verify AI access. Check your connection and try again.');
+  }
+  if (!context.mounted) {
+    return PackReadyAiVoiceResultStruct();
+  }
   FocusScope.of(context).unfocus();
   final capture = _capture = _AiVoiceCapture(context, uid);
   await capture.start();
@@ -148,16 +156,19 @@ class _AiVoiceCapture {
       final samples = bytes.takeBytes();
       if (samples.isEmpty)
         return finish(error: 'No audio was recorded. Try again.');
-      final response = await FirebaseFunctions.instanceFor(
-        region: 'us-central1',
-      ).httpsCallable('packReadyAiTranscribe').call<Map<String, dynamic>>({
-        'audio': base64Encode(_wav(samples)),
-      });
+      final response = await SuggestionAccess.run(() =>
+          FirebaseFunctions.instanceFor(
+            region: 'us-central1',
+          ).httpsCallable('packReadyAiTranscribe').call<Map<String, dynamic>>({
+            'audio': base64Encode(_wav(samples)),
+          }));
       if (!active) return finish();
       final text = (response.data['text'] as String).trim();
       if (text.isEmpty)
         return finish(error: 'No speech was detected. Try again.');
       await finish(text: text);
+    } on AiSuggestionsDisabled {
+      finish(error: AiSuggestionsDisabled.message);
     } on FirebaseFunctionsException catch (failure) {
       await finish(
         error:

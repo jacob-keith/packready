@@ -12,6 +12,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 import 'dart:async';
+import '/auth/firebase_auth/auth_util.dart';
 
 import 'package:firebase_analytics/firebase_analytics.dart';
 
@@ -24,13 +25,24 @@ class _PackingVisit {
   int total = 0;
 }
 
-Future<void> beginPackingVisit(
+Future<bool> beginPackingVisit(
   BuildContext context,
   DocumentReference? listRef,
 ) async {
-  if (!context.mounted || listRef == null) return;
+  if (!context.mounted) return false;
   final route = ModalRoute.of(context);
-  if (route == null || _visits[route] != null) return;
+  if (route == null || _visits[route] != null) return false;
+  final user = currentUserReference;
+  if (listRef == null ||
+      user == null ||
+      listRef.parent != PackingListsRecord.collection(user))
+    return route.isCurrent;
+
+  // Reuse the visit listener. An offline cache miss does not prove deletion.
+  final unavailable = Completer<bool>();
+  void resolve(bool missing) {
+    if (!unavailable.isCompleted) unavailable.complete(missing);
+  }
 
   final visit = _visits[route] = _PackingVisit();
   bool isGrouped() =>
@@ -42,16 +54,22 @@ Future<void> beginPackingVisit(
 
   final coverAnimation = route.secondaryAnimation;
   coverAnimation?.addStatusListener(refreshGrouping);
-  final subscription = PackingListsRecord.getDocument(listRef).listen(
-    (list) {
+  final subscription = listRef.snapshots(includeMetadataChanges: true).listen(
+    (snapshot) {
+      if (snapshot.metadata.hasPendingWrites) resolve(false);
+      if (!snapshot.metadata.isFromCache) resolve(!snapshot.exists);
+      if (!snapshot.exists) return;
+      final list = PackingListsRecord.fromSnapshot(snapshot);
       visit.total = list.items.length;
       visit.grouped ??= isGrouped();
     },
-    onError: (Object _) {},
+    onError: (Object error) => resolve(error is FirebaseException &&
+        (error.code == 'permission-denied' || error.code == 'not-found')),
   );
 
   // Completion waits for the exit animation and covers system back.
   unawaited(route.completed.then((_) {
+    resolve(false);
     _visits[route] = null;
     coverAnimation?.removeStatusListener(refreshGrouping);
     unawaited(subscription.cancel());
@@ -63,6 +81,11 @@ Future<void> beginPackingVisit(
       'group_by_category': grouped ? 'true' : 'false',
     });
   }));
+  final missing = await unavailable.future;
+  return missing &&
+      context.mounted &&
+      route.isCurrent &&
+      currentUserReference == user;
 }
 
 void recordPackingVisitCheck(

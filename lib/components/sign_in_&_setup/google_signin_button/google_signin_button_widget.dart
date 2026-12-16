@@ -1,9 +1,8 @@
-import '/auth/firebase_auth/auth_util.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
-import '/index.dart';
+import '/custom_code/actions/index.dart' as actions;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -59,13 +58,9 @@ class _GoogleSigninButtonWidgetState extends State<GoogleSigninButtonWidget> {
             highlightColor: Colors.transparent,
             onTap: () async {
               logFirebaseEvent('GOOGLE_SIGNIN_BUTTON_Container_ON_TAP');
-              GoRouter.of(context).prepareAuthEvent();
-              final user = await authManager.signInWithGoogle(context);
-              if (user == null) {
-                return;
-              }
-
-              context.goNamedAuth(MainscreenWidget.routeName, context.mounted);
+              await actions.signInPackReadyGoogle(
+                context,
+              );
             },
             child: Container(
               height: 56.0,

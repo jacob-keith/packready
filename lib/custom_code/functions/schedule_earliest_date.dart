@@ -21,5 +21,8 @@ DateTime scheduleEarliestDate(
   bool allowEarlierDates,
   DateTime selectedDate,
 ) {
-  return allowEarlierDates ? DateTime(1900) : selectedDate;
+  final now = DateTime.now();
+  return allowEarlierDates
+      ? DateTime(1900)
+      : DateTime(now.year, now.month, now.day);
 }

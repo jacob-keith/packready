@@ -40,3 +40,14 @@ class HomeTripSelectedEvent extends FFAppEvent {
           scope: FFAppEventScope.LOCAL,
         );
 }
+
+/// Refresh the selected calendar view when returning to the Calendar tab.
+class CalendarActivatedEvent extends FFAppEvent {
+  const CalendarActivatedEvent({
+    super.debugId,
+    super.waitForCompletion = true,
+    required super.timestamp,
+  }) : super(
+          scope: FFAppEventScope.LOCAL,
+        );
+}

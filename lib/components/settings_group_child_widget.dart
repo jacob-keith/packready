@@ -1,9 +1,12 @@
+import '/auth/firebase_auth/auth_util.dart';
 import '/components/settings_item_widget.dart';
 import '/components/settings_switch_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
+import '/custom_code/widgets/index.dart' as custom_widgets;
+import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -52,34 +55,52 @@ class _SettingsGroupChildWidgetState extends State<SettingsGroupChildWidget> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<FFAppState>();
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        InkWell(
-          splashColor: Colors.transparent,
-          focusColor: Colors.transparent,
-          hoverColor: Colors.transparent,
-          highlightColor: Colors.transparent,
-          onTap: () async {
-            logFirebaseEvent('SETTINGS_GROUP_CHILD_SettingsItem_ON_TAP');
+        AuthUserStreamWidget(
+          builder: (context) => Container(
+            width: (FFAppState().planClockTick ? 1 : 0).toDouble(),
+            height: 0.0,
+            child: custom_widgets.DemoPlanClock(
+              width: (FFAppState().planClockTick ? 1 : 0).toDouble(),
+              height: 0.0,
+              expiresAt: currentUserDocument?.subscriptionExpiresAt,
+            ),
+          ),
+        ),
+        AuthUserStreamWidget(
+          builder: (context) => InkWell(
+            splashColor: Colors.transparent,
+            focusColor: Colors.transparent,
+            hoverColor: Colors.transparent,
+            highlightColor: Colors.transparent,
+            onTap: () async {
+              logFirebaseEvent('SETTINGS_GROUP_CHILD_SettingsItem_ON_TAP');
 
-            context.pushNamed(SubscriptionPlansWidget.routeName);
-          },
-          child: wrapWithModel(
-            model: _model.settingsItemModel,
-            updateCallback: () => safeSetState(() {}),
-            child: SettingsItemWidget(
-              icon: Icon(
-                Icons.card_membership_rounded,
-                color: FlutterFlowTheme.of(context).primary,
-                size: 18.0,
+              context.pushNamed(SubscriptionPlansWidget.routeName);
+            },
+            child: wrapWithModel(
+              model: _model.settingsItemModel,
+              updateCallback: () => safeSetState(() {}),
+              child: SettingsItemWidget(
+                icon: Icon(
+                  Icons.card_membership_rounded,
+                  color: FlutterFlowTheme.of(context).primary,
+                  size: 18.0,
+                ),
+                iconColor: FlutterFlowTheme.of(context).alternate,
+                label: 'Subscription Plan',
+                value: functions.effectivePlan(
+                    valueOrDefault(currentUserDocument?.subscriptionPlan, ''),
+                    currentUserDocument?.subscriptionExpiresAt,
+                    getCurrentTimestamp),
+                isLast: false,
               ),
-              iconColor: FlutterFlowTheme.of(context).alternate,
-              label: 'Subscription Plan',
-              value: 'empty',
-              isLast: false,
             ),
           ),
         ),

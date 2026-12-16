@@ -6,7 +6,6 @@ import '/components/navigation/pack_ready_tab_bar/pack_ready_tab_bar_widget.dart
 import '/components/trips_&_weather/pack_header/pack_header_widget.dart';
 import '/components/trips_&_weather/ratingmetric/ratingmetric_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
-import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_styled_border.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -171,7 +170,7 @@ class _MainscreenWidgetState extends State<MainscreenWidget> {
                                     ),
                                   ),
                                 Align(
-                                  alignment: AlignmentDirectional(0.0, 0.0),
+                                  alignment: AlignmentDirectional(0.0, -1.0),
                                   child: SingleChildScrollView(
                                     child: Column(
                                       mainAxisSize: MainAxisSize.max,
@@ -183,202 +182,12 @@ class _MainscreenWidgetState extends State<MainscreenWidget> {
                                               .flutterValue,
                                       textBaseline: TextBaseline.alphabetic,
                                       children: [
-                                        if (!(Theme.of(context).brightness ==
-                                            Brightness.dark))
-                                          Container(
-                                            decoration: BoxDecoration(
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primaryBackground,
-                                            ),
-                                            child: Column(
-                                              mainAxisSize: MainAxisSize.min,
-                                              mainAxisAlignment:
-                                                  (FFMainAxisAlignment.start)
-                                                      .flutterValue,
-                                              crossAxisAlignment:
-                                                  (FFCrossAxisAlignment.stretch)
-                                                      .flutterValue,
-                                              textBaseline:
-                                                  TextBaseline.alphabetic,
-                                              children: [
-                                                Padding(
-                                                  padding: EdgeInsetsDirectional
-                                                      .fromSTEB(
-                                                          18.0, 5.0, 10.0, 9.0),
-                                                  child: Column(
-                                                    mainAxisSize:
-                                                        MainAxisSize.min,
-                                                    mainAxisAlignment:
-                                                        (FFMainAxisAlignment
-                                                                .start)
-                                                            .flutterValue,
-                                                    crossAxisAlignment:
-                                                        (FFCrossAxisAlignment
-                                                                .stretch)
-                                                            .flutterValue,
-                                                    textBaseline:
-                                                        TextBaseline.alphabetic,
-                                                    children: [
-                                                      Row(
-                                                        mainAxisSize:
-                                                            MainAxisSize.max,
-                                                        mainAxisAlignment:
-                                                            (FFMainAxisAlignment
-                                                                    .spaceBetween)
-                                                                .flutterValue,
-                                                        crossAxisAlignment:
-                                                            (FFCrossAxisAlignment
-                                                                    .center)
-                                                                .flutterValue,
-                                                        textBaseline:
-                                                            TextBaseline
-                                                                .alphabetic,
-                                                        children: [
-                                                          FFButtonWidget(
-                                                            onPressed:
-                                                                () async {
-                                                              logFirebaseEvent(
-                                                                  'MAINSCREEN_PAGE_HomeProfileButton_ON_TAP');
-                                                              // Open Profile
-
-                                                              context.pushNamed(
-                                                                ProfileWidget
-                                                                    .routeName,
-                                                                queryParameters:
-                                                                    {
-                                                                  'tabHandoff':
-                                                                      serializeParam(
-                                                                    '',
-                                                                    ParamType
-                                                                        .String,
-                                                                  ),
-                                                                  'tabSlideOffset':
-                                                                      serializeParam(
-                                                                    0.0,
-                                                                    ParamType
-                                                                        .double,
-                                                                  ),
-                                                                }.withoutNulls,
-                                                              );
-                                                            },
-                                                            text: 'Profile',
-                                                            options:
-                                                                FFButtonOptions(
-                                                              padding:
-                                                                  EdgeInsetsDirectional
-                                                                      .fromSTEB(
-                                                                          0.0,
-                                                                          0.0,
-                                                                          0.0,
-                                                                          0.0),
-                                                              iconPadding:
-                                                                  EdgeInsetsDirectional
-                                                                      .fromSTEB(
-                                                                          0.0,
-                                                                          0.0,
-                                                                          0.0,
-                                                                          0.0),
-                                                              color: FlutterFlowTheme
-                                                                      .of(context)
-                                                                  .secondaryBackground,
-                                                              textStyle:
-                                                                  TextStyle(
-                                                                color: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .primaryText,
-                                                              ),
-                                                              borderRadius:
-                                                                  BorderRadius
-                                                                      .circular(
-                                                                          8.0),
-                                                            ),
-                                                          ),
-                                                          FlutterFlowIconButton(
-                                                            buttonSize: 48.0,
-                                                            icon: Icon(
-                                                              Icons.settings,
-                                                              color: FlutterFlowTheme
-                                                                      .of(context)
-                                                                  .primaryText,
-                                                              size: 21.0,
-                                                            ),
-                                                            onPressed:
-                                                                () async {
-                                                              logFirebaseEvent(
-                                                                  'MAINSCREEN_LightMastheadSettings_ON_TAP');
-                                                              // Open Settings
-
-                                                              context.pushNamed(
-                                                                  SettingsWidget
-                                                                      .routeName);
-                                                            },
-                                                          ),
-                                                        ],
-                                                      ),
-                                                      AuthUserStreamWidget(
-                                                        builder: (context) =>
-                                                            Text(
-                                                          currentUserDisplayName !=
-                                                                      null &&
-                                                                  currentUserDisplayName !=
-                                                                      ''
-                                                              ? currentUserDisplayName
-                                                              : 'Welcome back',
-                                                          style: FlutterFlowTheme
-                                                                  .of(context)
-                                                              .headlineSmall
-                                                              .override(
-                                                                font: GoogleFonts
-                                                                    .manrope(
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w600,
-                                                                  fontStyle: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .headlineSmall
-                                                                      .fontStyle,
-                                                                ),
-                                                                color: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .primaryText,
-                                                                fontSize: 31.0,
-                                                                letterSpacing:
-                                                                    0.0,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
-                                                                fontStyle: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .headlineSmall
-                                                                    .fontStyle,
-                                                              ),
-                                                        ),
-                                                      ),
-                                                    ].divide(
-                                                        SizedBox(height: 3.0)),
-                                                  ),
-                                                ),
-                                                Container(
-                                                  height: 3.0,
-                                                  decoration: BoxDecoration(
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .primaryBackground,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        if (Theme.of(context).brightness ==
-                                            Brightness.dark)
-                                          wrapWithModel(
-                                            model: _model
-                                                .darkModeProfileHeaderModel,
-                                            updateCallback: () =>
-                                                safeSetState(() {}),
-                                            child: PackHeaderWidget(),
-                                          ),
+                                        wrapWithModel(
+                                          model: _model.homeProfileHeaderModel,
+                                          updateCallback: () =>
+                                              safeSetState(() {}),
+                                          child: PackHeaderWidget(),
+                                        ),
                                         Container(
                                           child: Padding(
                                             padding:
@@ -1316,104 +1125,122 @@ class _MainscreenWidgetState extends State<MainscreenWidget> {
                                                                                                   ),
                                                                                                 ),
                                                                                               ),
-                                                                                              Expanded(
-                                                                                                flex: 1,
-                                                                                                child: Container(
-                                                                                                  width: double.infinity,
-                                                                                                  child: Visibility(
-                                                                                                    visible: !(tripItem.forecast.temperature == ''),
-                                                                                                    child: Row(
-                                                                                                      mainAxisSize: MainAxisSize.max,
-                                                                                                      mainAxisAlignment: (FFMainAxisAlignment.start).flutterValue,
-                                                                                                      crossAxisAlignment: (FFCrossAxisAlignment.start).flutterValue,
-                                                                                                      textBaseline: TextBaseline.alphabetic,
+                                                                                              if (FFAppState().weatherIntegrationEnabled)
+                                                                                                Expanded(
+                                                                                                  flex: 1,
+                                                                                                  child: Container(
+                                                                                                    width: double.infinity,
+                                                                                                    child: Stack(
+                                                                                                      alignment: AlignmentDirectional(-1.0, 0.0),
                                                                                                       children: [
-                                                                                                        Expanded(
-                                                                                                          flex: 3,
-                                                                                                          child: Container(
-                                                                                                            child: Padding(
-                                                                                                              padding: EdgeInsetsDirectional.fromSTEB(0.0, 4.0, 8.0, 0.0),
-                                                                                                              child: Column(
-                                                                                                                mainAxisSize: MainAxisSize.min,
-                                                                                                                mainAxisAlignment: (FFMainAxisAlignment.start).flutterValue,
-                                                                                                                crossAxisAlignment: (FFCrossAxisAlignment.start).flutterValue,
-                                                                                                                textBaseline: TextBaseline.alphabetic,
-                                                                                                                children: [
-                                                                                                                  Text(
-                                                                                                                    tripItem.forecast.temperature,
-                                                                                                                    maxLines: 1,
-                                                                                                                    style: FlutterFlowTheme.of(context).headlineMedium.override(
-                                                                                                                          font: GoogleFonts.manrope(
-                                                                                                                            fontWeight: FontWeight.bold,
-                                                                                                                            fontStyle: FlutterFlowTheme.of(context).headlineMedium.fontStyle,
-                                                                                                                          ),
-                                                                                                                          fontSize: 20.0,
-                                                                                                                          letterSpacing: -0.4,
-                                                                                                                          fontWeight: FontWeight.bold,
-                                                                                                                          fontStyle: FlutterFlowTheme.of(context).headlineMedium.fontStyle,
-                                                                                                                          lineHeight: 1.05,
+                                                                                                        if (FFAppState().weatherIntegrationEnabled && !(tripItem.forecast.temperature == ''))
+                                                                                                          Row(
+                                                                                                            mainAxisSize: MainAxisSize.max,
+                                                                                                            mainAxisAlignment: (FFMainAxisAlignment.start).flutterValue,
+                                                                                                            crossAxisAlignment: (FFCrossAxisAlignment.start).flutterValue,
+                                                                                                            textBaseline: TextBaseline.alphabetic,
+                                                                                                            children: [
+                                                                                                              Expanded(
+                                                                                                                flex: 3,
+                                                                                                                child: Container(
+                                                                                                                  child: Padding(
+                                                                                                                    padding: EdgeInsetsDirectional.fromSTEB(0.0, 4.0, 8.0, 0.0),
+                                                                                                                    child: Column(
+                                                                                                                      mainAxisSize: MainAxisSize.min,
+                                                                                                                      mainAxisAlignment: (FFMainAxisAlignment.start).flutterValue,
+                                                                                                                      crossAxisAlignment: (FFCrossAxisAlignment.start).flutterValue,
+                                                                                                                      textBaseline: TextBaseline.alphabetic,
+                                                                                                                      children: [
+                                                                                                                        Text(
+                                                                                                                          tripItem.forecast.temperature,
+                                                                                                                          maxLines: 1,
+                                                                                                                          style: FlutterFlowTheme.of(context).headlineMedium.override(
+                                                                                                                                font: GoogleFonts.manrope(
+                                                                                                                                  fontWeight: FontWeight.bold,
+                                                                                                                                  fontStyle: FlutterFlowTheme.of(context).headlineMedium.fontStyle,
+                                                                                                                                ),
+                                                                                                                                fontSize: 20.0,
+                                                                                                                                letterSpacing: -0.4,
+                                                                                                                                fontWeight: FontWeight.bold,
+                                                                                                                                fontStyle: FlutterFlowTheme.of(context).headlineMedium.fontStyle,
+                                                                                                                                lineHeight: 1.05,
+                                                                                                                              ),
                                                                                                                         ),
-                                                                                                                  ),
-                                                                                                                  Text(
-                                                                                                                    tripItem.forecast.condition,
-                                                                                                                    maxLines: 1,
-                                                                                                                    style: FlutterFlowTheme.of(context).bodySmall.override(
-                                                                                                                          font: GoogleFonts.inter(
-                                                                                                                            fontWeight: FontWeight.w600,
-                                                                                                                            fontStyle: FlutterFlowTheme.of(context).bodySmall.fontStyle,
-                                                                                                                          ),
-                                                                                                                          color: FlutterFlowTheme.of(context).secondaryText,
-                                                                                                                          fontSize: 11.5,
-                                                                                                                          letterSpacing: 0.0,
-                                                                                                                          fontWeight: FontWeight.w600,
-                                                                                                                          fontStyle: FlutterFlowTheme.of(context).bodySmall.fontStyle,
-                                                                                                                          lineHeight: 1.15,
+                                                                                                                        Text(
+                                                                                                                          tripItem.forecast.condition,
+                                                                                                                          maxLines: 1,
+                                                                                                                          style: FlutterFlowTheme.of(context).bodySmall.override(
+                                                                                                                                font: GoogleFonts.inter(
+                                                                                                                                  fontWeight: FontWeight.w600,
+                                                                                                                                  fontStyle: FlutterFlowTheme.of(context).bodySmall.fontStyle,
+                                                                                                                                ),
+                                                                                                                                color: FlutterFlowTheme.of(context).secondaryText,
+                                                                                                                                fontSize: 11.5,
+                                                                                                                                letterSpacing: 0.0,
+                                                                                                                                fontWeight: FontWeight.w600,
+                                                                                                                                fontStyle: FlutterFlowTheme.of(context).bodySmall.fontStyle,
+                                                                                                                                lineHeight: 1.15,
+                                                                                                                              ),
+                                                                                                                          overflow: TextOverflow.ellipsis,
                                                                                                                         ),
-                                                                                                                    overflow: TextOverflow.ellipsis,
-                                                                                                                  ),
-                                                                                                                  Text(
-                                                                                                                    tripItem.forecast.location,
-                                                                                                                    maxLines: 1,
-                                                                                                                    style: FlutterFlowTheme.of(context).labelSmall.override(
-                                                                                                                          font: GoogleFonts.spaceGrotesk(
-                                                                                                                            fontWeight: FontWeight.w500,
-                                                                                                                            fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
-                                                                                                                          ),
-                                                                                                                          color: FlutterFlowTheme.of(context).subtleText,
-                                                                                                                          fontSize: 9.5,
-                                                                                                                          letterSpacing: 0.0,
-                                                                                                                          fontWeight: FontWeight.w500,
-                                                                                                                          fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
-                                                                                                                          lineHeight: 1.15,
+                                                                                                                        Text(
+                                                                                                                          tripItem.forecast.location,
+                                                                                                                          maxLines: 1,
+                                                                                                                          style: FlutterFlowTheme.of(context).labelSmall.override(
+                                                                                                                                font: GoogleFonts.spaceGrotesk(
+                                                                                                                                  fontWeight: FontWeight.w500,
+                                                                                                                                  fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                                                                                ),
+                                                                                                                                color: FlutterFlowTheme.of(context).subtleText,
+                                                                                                                                fontSize: 9.5,
+                                                                                                                                letterSpacing: 0.0,
+                                                                                                                                fontWeight: FontWeight.w500,
+                                                                                                                                fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                                                                                lineHeight: 1.15,
+                                                                                                                              ),
+                                                                                                                          overflow: TextOverflow.ellipsis,
                                                                                                                         ),
-                                                                                                                    overflow: TextOverflow.ellipsis,
+                                                                                                                      ].divide(SizedBox(height: 1.0)),
+                                                                                                                    ),
                                                                                                                   ),
-                                                                                                                ].divide(SizedBox(height: 1.0)),
+                                                                                                                ),
                                                                                                               ),
-                                                                                                            ),
+                                                                                                              Container(
+                                                                                                                height: double.infinity,
+                                                                                                                alignment: AlignmentDirectional(0.0, -0.12),
+                                                                                                                child: Container(
+                                                                                                                  width: 64.0,
+                                                                                                                  height: 64.0,
+                                                                                                                  child: custom_widgets.PackReadyWeatherAnimation(
+                                                                                                                    wmoCode: tripItem.forecast.wmoCode,
+                                                                                                                    windSpeedMph: tripItem.forecast.windMph,
+                                                                                                                  ),
+                                                                                                                ),
+                                                                                                              ),
+                                                                                                              Expanded(
+                                                                                                                flex: 1,
+                                                                                                                child: Container(),
+                                                                                                              ),
+                                                                                                            ],
                                                                                                           ),
-                                                                                                        ),
-                                                                                                        Container(
-                                                                                                          height: double.infinity,
-                                                                                                          alignment: AlignmentDirectional(0.0, -0.12),
-                                                                                                          child: Container(
-                                                                                                            width: 64.0,
-                                                                                                            height: 64.0,
-                                                                                                            child: custom_widgets.PackReadyWeatherAnimation(
-                                                                                                              wmoCode: tripItem.forecast.wmoCode,
-                                                                                                              windSpeedMph: tripItem.forecast.windMph,
-                                                                                                            ),
+                                                                                                        if (tripItem.weatherUnavailable)
+                                                                                                          Text(
+                                                                                                            'Weather unavailable',
+                                                                                                            style: FlutterFlowTheme.of(context).bodySmall.override(
+                                                                                                                  font: GoogleFonts.inter(
+                                                                                                                    fontWeight: FlutterFlowTheme.of(context).bodySmall.fontWeight,
+                                                                                                                    fontStyle: FlutterFlowTheme.of(context).bodySmall.fontStyle,
+                                                                                                                  ),
+                                                                                                                  color: FlutterFlowTheme.of(context).secondaryText,
+                                                                                                                  letterSpacing: 0.0,
+                                                                                                                  fontWeight: FlutterFlowTheme.of(context).bodySmall.fontWeight,
+                                                                                                                  fontStyle: FlutterFlowTheme.of(context).bodySmall.fontStyle,
+                                                                                                                ),
                                                                                                           ),
-                                                                                                        ),
-                                                                                                        Expanded(
-                                                                                                          flex: 1,
-                                                                                                          child: Container(),
-                                                                                                        ),
                                                                                                       ],
                                                                                                     ),
                                                                                                   ),
                                                                                                 ),
-                                                                                              ),
                                                                                               Text(
                                                                                                 tripItem.progressLabel,
                                                                                                 style: FlutterFlowTheme.of(context).bodySmall.override(

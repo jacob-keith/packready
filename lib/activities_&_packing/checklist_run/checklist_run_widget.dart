@@ -1,6 +1,5 @@
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
-import '/backend/push_notifications/push_notifications_util.dart';
 import '/backend/schema/structs/index.dart';
 import '/components/schedule_preset_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -85,6 +84,8 @@ class _ChecklistRunWidgetState extends State<ChecklistRunWidget> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<FFAppState>();
+
     return GestureDetector(
       onTap: () {
         FocusScope.of(context).unfocus();
@@ -257,7 +258,12 @@ class _ChecklistRunWidgetState extends State<ChecklistRunWidget> {
                                   'CHECKLIST_RUN_Container_5pj2jw3a_ON_TAP');
                               _model.updatePageItemsAtIndex(
                                 listItemIndex,
-                                (e) => e..packed = !e.packed,
+                                (_) => PackItemStruct(
+                                  name: listItemItem.name,
+                                  detail: listItemItem.detail,
+                                  packed: !listItemItem.packed,
+                                  category: listItemItem.category,
+                                ),
                               );
                               safeSetState(() {});
                             },
@@ -601,7 +607,7 @@ class _ChecklistRunWidgetState extends State<ChecklistRunWidget> {
                             FlutterFlowChoiceChips(
                               options: [
                                 ChipData('One-time'),
-                                ChipData('Recurring')
+                                ChipData('Recurring tag')
                               ],
                               onChanged: (val) => safeSetState(() =>
                                   _model.repeatChipsValue = val?.firstOrNull),
@@ -693,96 +699,101 @@ class _ChecklistRunWidgetState extends State<ChecklistRunWidget> {
                                                 .text !=
                                             '') &&
                                     (_model.leaveDate != null)) {
-                                  // Create activity from this checklist
-                                  _model.goldenSavedList =
-                                      await actions.savePackingList(
-                                    context,
-                                    _model.activityNameFieldTextController.text,
-                                    widget!.runActivity,
-                                    _model.leaveDate,
-                                    _model.repeatChipsValue == 'Recurring',
-                                    widget!.runItems?.toList(),
-                                  );
-                                  if (_model.goldenSavedList != null) {
-                                    // Open Packing List
-
-                                    context.goNamed(
-                                      PackingListWidget.routeName,
-                                      queryParameters: {
-                                        'listRef': serializeParam(
-                                          _model.goldenSavedList,
-                                          ParamType.DocumentReference,
-                                        ),
-                                      }.withoutNulls,
+                                  if (((DateTime? departure) {
+                                    return departure != null &&
+                                        departure.isAfter(DateTime.now());
+                                  }(_model.leaveDate))!) {
+                                    // Create activity from this checklist
+                                    _model.goldenSavedList =
+                                        await actions.savePackingList(
+                                      context,
+                                      _model
+                                          .activityNameFieldTextController.text,
+                                      widget!.runActivity,
+                                      _model.leaveDate,
+                                      _model.repeatChipsValue ==
+                                          'Recurring tag',
+                                      _model.pageItems.toList(),
                                     );
+                                    if (_model.goldenSavedList != null) {
+                                      if (((DateTime? due) {
+                                        return due != null &&
+                                            due.isAfter(DateTime.now());
+                                      }(((DateTime? leave, String? preference) {
+                                        return (() {
+                                          final minutes = switch (preference) {
+                                            '30 mins before' => 30,
+                                            '1 hour before leaving' => 60,
+                                            '2 hours before' => 120,
+                                            '1 day before' => 1440,
+                                            _ => null,
+                                          };
+                                          return minutes == null
+                                              ? null
+                                              : leave?.subtract(
+                                                  Duration(minutes: minutes));
+                                        })();
+                                      }(
+                                          _model.leaveDate,
+                                          valueOrDefault(
+                                              currentUserDocument
+                                                  ?.defaultReminder,
+                                              '')))))!) {
+                                        _model.checklistQueue = await actions
+                                            .writePackReadyReminder(
+                                          'queue',
+                                          _model.goldenSavedList?.path,
+                                          null,
+                                          '',
+                                        );
+                                        if (_model.checklistQueue?.status ==
+                                            'error') {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                _model.checklistQueue!.message,
+                                                style: TextStyle(),
+                                              ),
+                                              duration:
+                                                  Duration(milliseconds: 4000),
+                                            ),
+                                          );
+                                        }
+                                      }
+                                      // Open Packing List
 
-                                    if (((DateTime? due) {
-                                      return due != null &&
-                                          due.isAfter(DateTime.now());
-                                    }(((DateTime? leave, String? preference) {
-                                      return (() {
-                                        final minutes = switch (preference) {
-                                          '30 mins before' => 30,
-                                          '1 hour before leaving' => 60,
-                                          '2 hours before' => 120,
-                                          '1 day before' => 1440,
-                                          _ => null,
-                                        };
-                                        return minutes == null
-                                            ? null
-                                            : leave?.subtract(
-                                                Duration(minutes: minutes));
-                                      })();
-                                    }(
-                                        _model.leaveDate,
-                                        valueOrDefault(
-                                            currentUserDocument
-                                                ?.defaultReminder,
-                                            '')))))!) {
-                                      triggerPushNotification(
-                                        notificationTitle: _model
-                                            .activityNameFieldTextController
-                                            .text,
-                                        notificationText:
-                                            'Finish packing for your trip.',
-                                        scheduledTime: ((DateTime? leave,
-                                                String? preference) {
-                                          return (() {
-                                            final minutes =
-                                                switch (preference) {
-                                              '30 mins before' => 30,
-                                              '1 hour before leaving' => 60,
-                                              '2 hours before' => 120,
-                                              '1 day before' => 1440,
-                                              _ => null,
-                                            };
-                                            return minutes == null
-                                                ? null
-                                                : leave?.subtract(
-                                                    Duration(minutes: minutes));
-                                          })();
-                                        }(
-                                            _model.leaveDate,
-                                            valueOrDefault(
-                                                currentUserDocument
-                                                    ?.defaultReminder,
-                                                '')))!,
-                                        notificationSound: 'default',
-                                        userRefs: [currentUserReference!],
-                                        initialPageName: 'PackingList',
-                                        parameterData: {
-                                          'listRef': _model.goldenSavedList,
-                                        },
+                                      context.goNamed(
+                                        PackingListWidget.routeName,
+                                        queryParameters: {
+                                          'listRef': serializeParam(
+                                            _model.goldenSavedList,
+                                            ParamType.DocumentReference,
+                                          ),
+                                        }.withoutNulls,
+                                      );
+                                    } else {
+                                      // Show save error
+                                      ScaffoldMessenger.of(context)
+                                          .clearSnackBars();
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            FFAppState().packingSaveMessage,
+                                            style: TextStyle(),
+                                          ),
+                                          duration:
+                                              Duration(milliseconds: 4000),
+                                        ),
                                       );
                                     }
                                   } else {
-                                    // Show message: Couldn't create your list. Please check your connection and try again.
-                                    ScaffoldMessenger.of(context)
-                                        .clearSnackBars();
+                                    // Choose a future date and time.
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(
-                                          'Couldn\'t create your list. Please check your connection and try again.',
+                                          'Choose a future date and time.',
                                           style: TextStyle(),
                                         ),
                                         duration: Duration(milliseconds: 4000),
@@ -847,22 +858,24 @@ class _ChecklistRunWidgetState extends State<ChecklistRunWidget> {
                   FFButtonWidget(
                     onPressed: () async {
                       logFirebaseEvent('CHECKLIST_RUN_PAGE_btn_Done_ON_TAP');
-                      if (widget!.runItems
-                              ?.where((e) => e.packed)
-                              .toList()
-                              ?.length ==
-                          widget!.runItems?.length) {
-                        logFirebaseEvent('Completed List');
+                      if (((_model.pageItems.length ?? 0) > 0 &&
+                          _model.pageItems
+                                  .where((e) => e.packed)
+                                  .toList()
+                                  .length ==
+                              _model.pageItems.length)!) {
+                        logFirebaseEvent('completed_list');
                       }
                       // Open Home
 
                       context.goNamed(MainscreenWidget.routeName);
                     },
-                    text: _model.pageItems
-                                .where((e) => e.packed)
-                                .toList()
-                                .length ==
-                            _model.pageItems.length
+                    text: ((_model.pageItems.length ?? 0) > 0 &&
+                            _model.pageItems
+                                    .where((e) => e.packed)
+                                    .toList()
+                                    .length ==
+                                _model.pageItems.length)!
                         ? 'Return home'
                         : 'Done',
                     options: FFButtonOptions(

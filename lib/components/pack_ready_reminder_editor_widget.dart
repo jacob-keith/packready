@@ -365,28 +365,6 @@ class _PackReadyReminderEditorWidgetState
                                       lastDate: (functions
                                               .packReadyReminderPickerLimit() ??
                                           DateTime(2050)),
-                                      builder: (context, child) {
-                                        return wrapInMaterialDatePickerTheme(
-                                          context,
-                                          child!,
-                                          headerBackgroundColor:
-                                              Color(0x00000000),
-                                          headerForegroundColor:
-                                              Color(0x00000000),
-                                          headerTextStyle: TextStyle(),
-                                          pickerBackgroundColor:
-                                              Color(0x00000000),
-                                          pickerForegroundColor:
-                                              Color(0x00000000),
-                                          selectedDateTimeBackgroundColor:
-                                              Color(0x00000000),
-                                          selectedDateTimeForegroundColor:
-                                              Color(0x00000000),
-                                          actionButtonForegroundColor:
-                                              Color(0x00000000),
-                                          iconSize: 24,
-                                        );
-                                      },
                                     );
 
                                     TimeOfDay? _datePickedTime;
@@ -400,28 +378,6 @@ class _PackReadyReminderEditorWidgetState
                                                         widget!.initialDate,
                                                         true) ??
                                                 DateTime.now())),
-                                        builder: (context, child) {
-                                          return wrapInMaterialTimePickerTheme(
-                                            context,
-                                            child!,
-                                            headerBackgroundColor:
-                                                Color(0x00000000),
-                                            headerForegroundColor:
-                                                Color(0x00000000),
-                                            headerTextStyle: TextStyle(),
-                                            pickerBackgroundColor:
-                                                Color(0x00000000),
-                                            pickerForegroundColor:
-                                                Color(0x00000000),
-                                            selectedDateTimeBackgroundColor:
-                                                Color(0x00000000),
-                                            selectedDateTimeForegroundColor:
-                                                Color(0x00000000),
-                                            actionButtonForegroundColor:
-                                                Color(0x00000000),
-                                            iconSize: 24,
-                                          );
-                                        },
                                       );
                                     }
 

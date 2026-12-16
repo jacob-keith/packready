@@ -26,7 +26,11 @@ Future<HomeForecastStruct> loadHomeForecast(
     destination: destination,
     homeCity: homeCity,
   );
-  if (result == null) return HomeForecastStruct();
+  return homeForecastFromResult(result) ?? HomeForecastStruct();
+}
+
+HomeForecastStruct? homeForecastFromResult(PackReadyDayWeather? result) {
+  if (result == null) return null;
   return HomeForecastStruct(
     temperature: '${result.tempF}\u00B0F',
     condition: result.conditionLabel,
@@ -157,7 +161,7 @@ class PackReadyWeatherService {
   static const _defaultPoint = _GeoPoint(
     lat: 41.4804,
     lon: -71.5226,
-    label: 'Local',
+    label: 'Default (RI)',
   );
   static const _cacheTtl = Duration(minutes: 30);
 
@@ -230,13 +234,15 @@ class PackReadyWeatherService {
     return _ymd(local.year, local.month, local.day);
   }
 
+  static const _pastDays = 7;
+
   static bool isWithinForecastWindow(DateTime date) {
     final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    final today = DateTime.utc(now.year, now.month, now.day);
     final local = date.toLocal();
-    final target = DateTime(local.year, local.month, local.day);
+    final target = DateTime.utc(local.year, local.month, local.day);
     final diff = target.difference(today).inDays;
-    return diff >= 0 && diff < 16;
+    return diff >= -_pastDays && diff < 16;
   }
 
   static String _coordKey(_GeoPoint point) =>
@@ -319,7 +325,7 @@ class PackReadyWeatherService {
       tempF: raw.tempF,
       wmoCode: raw.wmoCode,
       windSpeedMph: raw.windSpeedMph,
-      locationLabel: isLocal ? 'Local' : point.label,
+      locationLabel: point.label,
       isLocalFallback: isLocal,
     );
   }
@@ -361,7 +367,7 @@ class PackReadyWeatherService {
       tempF: raw.tempF,
       wmoCode: raw.wmoCode,
       windSpeedMph: raw.windSpeedMph,
-      locationLabel: isLocal ? 'Local' : point.label,
+      locationLabel: point.label,
       isLocalFallback: isLocal,
     );
   }
@@ -372,10 +378,9 @@ class PackReadyWeatherService {
     return _geoInFlight.putIfAbsent(norm, () async {
       try {
         final result = await _geocodeUncached(query);
-        _geoCache[norm] = result;
+        if (result != null) _geoCache[norm] = result;
         return result;
       } catch (_) {
-        _geoCache[norm] = null;
         return null;
       } finally {
         _geoInFlight.remove(norm);
@@ -437,6 +442,8 @@ class PackReadyWeatherService {
         }
       }
     }
+    if (adminHint != null && adminHint.isNotEmpty && picked == null)
+      return null;
     picked ??= Map<String, dynamic>.from(results.first as Map);
     final lat = (picked['latitude'] as num?)?.toDouble();
     final lon = (picked['longitude'] as num?)?.toDouble();
@@ -466,6 +473,7 @@ class PackReadyWeatherService {
               'temperature_2m_max,temperature_2m_min,weather_code,wind_speed_10m_max',
           'timezone': 'auto',
           'forecast_days': '16',
+          'past_days': _pastDays.toString(),
           'wind_speed_unit': 'mph',
           'temperature_unit': 'fahrenheit',
         });

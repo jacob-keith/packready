@@ -1406,65 +1406,111 @@ class _ProfileSetupInfoWidgetState extends State<ProfileSetupInfoWidget> {
                                         _model.txtDisplayNameTextController
                                                 .text !=
                                             '') {
-                                      await currentUserReference!.update({
-                                        ...createUsersRecordData(
-                                          displayName: _model
-                                              .txtDisplayNameTextController
-                                              .text,
-                                          homeCity: _model.textController3.text,
-                                          email: '',
-                                          uid: '',
-                                          phoneNumber: '',
-                                          gender: _model.drpGenderValue,
-                                          dateOfBirth: _model
-                                              .txtDateOfBirthTextController
-                                              .text,
-                                          defaultReminder: _model.dropdownValue,
-                                          profileCompleted: true,
-                                        ),
-                                        ...mapToFirestore(
-                                          {
-                                            'activities': (List<bool> var1) {
-                                              return <String>[
-                                                if (var1[0]) 'Gym',
-                                                if (var1[1]) 'Travel',
-                                                if (var1[2]) 'Hiking',
-                                                if (var1[3]) 'Camping',
-                                                if (var1[4]) 'Road Trip',
-                                                if (var1[5]) 'Other'
-                                              ];
-                                            }(<bool>[
-                                              _model.activityChipModel1
-                                                  .isSelected,
-                                              _model.activityChipModel2
-                                                  .isSelected,
-                                              _model.activityChipModel3
-                                                  .isSelected,
-                                              _model.activityChipModel4
-                                                  .isSelected,
-                                              _model.activityChipModel5
-                                                  .isSelected,
-                                              _model
-                                                  .activityChipModel6.isSelected
-                                            ].toList()),
+                                      if (((String? dob) {
+                                        return (() {
+                                          final raw = (dob ?? '').trim();
+                                          if (raw.isEmpty) return true;
+                                          if (!RegExp(
+                                                  r'^\d{1,2}/\d{1,2}/\d{4}$')
+                                              .hasMatch(raw)) return false;
+                                          final parts = raw
+                                              .split('/')
+                                              .map(int.parse)
+                                              .toList();
+                                          final date = DateTime(
+                                              parts[2], parts[0], parts[1]);
+                                          return parts[2] > 0 &&
+                                              date.year == parts[2] &&
+                                              date.month == parts[0] &&
+                                              date.day == parts[1] &&
+                                              !date.isAfter(DateTime.now());
+                                        })();
+                                      }(_model.txtDateOfBirthTextController
+                                          .text))!) {
+                                        await currentUserReference!.update({
+                                          ...createUsersRecordData(
+                                            displayName: _model
+                                                .txtDisplayNameTextController
+                                                .text,
+                                            homeCity:
+                                                _model.textController3.text,
+                                            email: '',
+                                            uid: '',
+                                            phoneNumber: '',
+                                            gender: _model.drpGenderValue,
+                                            dateOfBirth: (String? dob) {
+                                              return (dob ?? '')
+                                                  .trim()
+                                                  .split('/')
+                                                  .map((s) => s.isEmpty
+                                                      ? ''
+                                                      : s.padLeft(2, '0'))
+                                                  .join('/');
+                                            }(_model
+                                                .txtDateOfBirthTextController
+                                                .text),
+                                            defaultReminder:
+                                                _model.dropdownValue,
+                                            profileCompleted: true,
+                                          ),
+                                          ...mapToFirestore(
+                                            {
+                                              'activities': (List<bool> var1) {
+                                                return <String>[
+                                                  if (var1[0]) 'Gym',
+                                                  if (var1[1]) 'Travel',
+                                                  if (var1[2]) 'Hiking',
+                                                  if (var1[3]) 'Camping',
+                                                  if (var1[4]) 'Road Trip',
+                                                  if (var1[5]) 'Other'
+                                                ];
+                                              }(<bool>[
+                                                _model.activityChipModel1
+                                                    .isSelected,
+                                                _model.activityChipModel2
+                                                    .isSelected,
+                                                _model.activityChipModel3
+                                                    .isSelected,
+                                                _model.activityChipModel4
+                                                    .isSelected,
+                                                _model.activityChipModel5
+                                                    .isSelected,
+                                                _model.activityChipModel6
+                                                    .isSelected
+                                              ].toList()),
+                                            },
+                                          ),
+                                        });
+                                        await actions.assignConnectionTag();
+                                        logFirebaseEvent(
+                                          'Completed_onboarding',
+                                          parameters: {
+                                            'gender': valueOrDefault(
+                                                currentUserDocument?.gender,
+                                                ''),
+                                            'reminders': valueOrDefault(
+                                                currentUserDocument
+                                                    ?.defaultReminder,
+                                                ''),
                                           },
-                                        ),
-                                      });
-                                      await actions.assignConnectionTag();
-                                      logFirebaseEvent(
-                                        'Completed_onboarding',
-                                        parameters: {
-                                          'gender': valueOrDefault(
-                                              currentUserDocument?.gender, ''),
-                                          'reminders': valueOrDefault(
-                                              currentUserDocument
-                                                  ?.defaultReminder,
-                                              ''),
-                                        },
-                                      );
+                                        );
 
-                                      context.pushNamed(
-                                          MainscreenWidget.routeName);
+                                        context.pushNamed(
+                                            MainscreenWidget.routeName);
+                                      } else {
+                                        // Enter a valid birth date as MM/DD/YYYY or leave it blank.
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              'Enter a valid birth date as MM/DD/YYYY or leave it blank.',
+                                              style: TextStyle(),
+                                            ),
+                                            duration:
+                                                Duration(milliseconds: 4000),
+                                          ),
+                                        );
+                                      }
                                     } else {
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
@@ -1547,6 +1593,19 @@ class _ProfileSetupInfoWidgetState extends State<ProfileSetupInfoWidget> {
                             profileCompleted: false,
                             photoUrl:
                                 'https://firebasestorage.googleapis.com/v0/b/packready-df249.firebasestorage.app/o/misc%2Fdefault.png?alt=media&token=a7567195-91e2-4229-a137-edad9a7029ca',
+                            defaultReminder: valueOrDefault(
+                                            currentUserDocument
+                                                ?.defaultReminder,
+                                            '') !=
+                                        null &&
+                                    valueOrDefault(
+                                            currentUserDocument
+                                                ?.defaultReminder,
+                                            '') !=
+                                        ''
+                                ? valueOrDefault(
+                                    currentUserDocument?.defaultReminder, '')
+                                : '1 hour before leaving',
                           ));
 
                           context.pushNamed(MainscreenWidget.routeName);

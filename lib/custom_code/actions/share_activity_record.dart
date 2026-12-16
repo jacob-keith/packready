@@ -11,6 +11,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+import '/custom_code/actions/check_demo_access.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -111,13 +112,19 @@ class _ShareDialogState extends State<_ShareDialog> {
   bool _sending = false;
   String? _message;
 
-  Future<void> _send(String recipient, Future<void> Function() send) async {
+  Future<void> _send(
+      String recipient, Future<void> Function() send, String? peer) async {
     if (_sending) return;
     setState(() {
       _sending = true;
       _message = null;
     });
     try {
+      if (peer != null && !await checkDemoAccess(context, 'share', peer)) {
+        if (mounted) setState(() => _sending = false);
+        return;
+      }
+      if (currentUserUid != widget.store.uid) return;
       await send();
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(
@@ -134,10 +141,8 @@ class _ShareDialogState extends State<_ShareDialog> {
   }
 
   Widget _recipient(
-    FlutterFlowTheme theme,
-    String label,
-    Future<void> Function() send,
-  ) =>
+          FlutterFlowTheme theme, String label, Future<void> Function() send,
+          [String? peer]) =>
       ListTile(
         contentPadding: EdgeInsets.zero,
         leading: Icon(Icons.person_outline, color: theme.primary),
@@ -149,10 +154,12 @@ class _ShareDialogState extends State<_ShareDialog> {
         ),
         trailing: Icon(Icons.send_outlined, size: 18, color: theme.primary),
         enabled: !_sending,
-        onTap: _sending ? null : () => _send(label, send),
+        onTap: _sending ? null : () => _send(label, send, peer),
       );
 
   Future<void> _shareByText() async {
+    if (!await checkDemoAccess(context, 'external sharing', '') || !mounted)
+      return;
     final data = widget.snapshot;
     final text = [
       "${data['name']} — PackReady ${widget.kind}",
@@ -280,6 +287,7 @@ class _ShareDialogState extends State<_ShareDialog> {
                                 widget.kind,
                                 widget.snapshot['name'] as String,
                               ),
+                              'demo:${friend.name}',
                             ),
                         ],
                       ),
@@ -307,11 +315,11 @@ class _ShareDialogState extends State<_ShareDialog> {
                               _recipient(
                                 theme,
                                 widget.store.peerHandle(edge),
-                                () => widget.store.send(
-                                  edge,
-                                  widget.kind,
-                                  widget.snapshot,
-                                ),
+                                () async {
+                                  await widget.store
+                                      .send(edge, widget.kind, widget.snapshot);
+                                },
+                                widget.store.peerId(edge),
                               ),
                           ],
                         );

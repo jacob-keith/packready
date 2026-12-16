@@ -19,19 +19,24 @@ Future<void> setPackingItemPacked(
   DocumentReference? listRef,
   int? itemIndex,
   bool? packed,
+  PackItemStruct? expectedItem,
 ) async {
   if (listRef == null || itemIndex == null || packed == null) return;
   try {
     final total =
         await FirebaseFirestore.instance.runTransaction<int?>((tx) async {
       final snapshot = await tx.get(listRef);
-      if (!snapshot.exists) return null;
+      if (!snapshot.exists || expectedItem == null)
+        throw StateError('Stale row');
       final items = PackingListsRecord.fromSnapshot(snapshot).items.toList();
-      if (itemIndex < 0 ||
-          itemIndex >= items.length ||
-          items[itemIndex].packed == packed) {
-        return null;
-      }
+      if (itemIndex < 0 || itemIndex >= items.length)
+        throw StateError('Stale row');
+      final current = items[itemIndex];
+      if (current.name != expectedItem.name ||
+          current.detail != expectedItem.detail ||
+          current.category != expectedItem.category)
+        throw StateError('Stale row');
+      if (current.packed == packed) return null;
       items[itemIndex] = PackItemStruct.fromMap({
         ...items[itemIndex].toMap(),
         'packed': packed,
@@ -46,6 +51,14 @@ Future<void> setPackingItemPacked(
     });
     if (packed && total != null && context.mounted) {
       recordPackingVisitCheck(context, false, total);
+    }
+  } on StateError {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text(
+                'This list changed. Check the updated items and try again.')),
+      );
     }
   } on FirebaseException {
     if (context.mounted) {

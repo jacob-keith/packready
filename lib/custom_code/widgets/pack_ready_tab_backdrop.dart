@@ -41,6 +41,7 @@ class PackReadyTabShellScope extends InheritedWidget {
       inViewport != oldWidget.inViewport;
 }
 
+/// Positions the outgoing tab edge to edge with the incoming tab.
 class PackReadyTabBackdrop extends StatefulWidget {
   const PackReadyTabBackdrop({
     super.key,
@@ -143,6 +144,7 @@ class _PackReadyTabBackdropState extends State<PackReadyTabBackdrop>
     duration: _transitionDuration,
   )..addStatusListener(_handleStatus);
 
+  static String? _draftUid;
   String _mountedUid = '';
   int _activeIndex = 0;
   int? _outgoingIndex;
@@ -187,6 +189,10 @@ class _PackReadyTabBackdropState extends State<PackReadyTabBackdrop>
 
   void _syncUserSession(String uid, {bool initial = false}) {
     final pending = PackReadyTabBackdrop._pendingInitialTab;
+    if (uid != _draftUid) {
+      FFAppState().customItems = [];
+      _draftUid = uid;
+    }
     if (initial || uid != _mountedUid) {
       _mountedUid = uid;
       if (!initial && _controller.isAnimating) {

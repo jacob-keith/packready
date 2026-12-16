@@ -178,6 +178,15 @@ class _PackReadyReminderMenuWidgetState
                                 ),
                               );
                             } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    _model.removedReminder!.message,
+                                    style: TextStyle(),
+                                  ),
+                                  duration: Duration(milliseconds: 4000),
+                                ),
+                              );
                               Navigator.pop(context);
                             }
 

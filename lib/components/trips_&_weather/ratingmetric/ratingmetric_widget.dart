@@ -143,6 +143,7 @@ class _RatingmetricWidgetState extends State<RatingmetricWidget> {
                   await currentUserReference!.update(createUsersRecordData(
                     logincount: 0,
                   ));
+                  Navigator.pop(context);
                 },
                 text: 'Maybe Later',
                 options: FFButtonOptions(

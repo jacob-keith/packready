@@ -32,6 +32,8 @@ class PackingListModel extends FlutterFlowModel<PackingListWidget> {
 
   ///  State fields for stateful widgets in this page.
 
+  // Stores action output result for [Custom Action - beginPackingVisit] action in PackingList widget.
+  bool? packingListUnavailable;
   // State field(s) for ClothesPackingGroup widget.
   late ExpandableController clothesPackingGroupExpandableController;
 

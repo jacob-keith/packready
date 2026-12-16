@@ -297,6 +297,27 @@ exports.packReadyAiOrchestrator = onCall(
     maxInstances: 2,
   },
   async ({ auth, data }) => {
+    if (!auth) throw new HttpsError("unauthenticated", "Sign in first.");
+    const profile = (
+      await require("firebase-admin/firestore")
+        .getFirestore()
+        .collection("users")
+        .doc(auth.uid)
+        .get()
+    ).data();
+    if (
+      !["monthly", "yearly"].includes(profile?.subscriptionPlan) ||
+      !(profile.subscriptionExpiresAt?.toMillis?.() > Date.now())
+    )
+      throw new HttpsError(
+        "permission-denied",
+        "Upgrade to Premium to unlock AI features.",
+      );
+    if (profile.aiSuggestionsEnabled !== true)
+      throw new HttpsError(
+        "failed-precondition",
+        "Turn on AI Suggestions in Settings to use this feature.",
+      );
     if (!auth) {
       throw new HttpsError("unauthenticated", "Sign in to use PackReady AI.");
     }

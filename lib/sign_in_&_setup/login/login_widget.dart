@@ -70,6 +70,28 @@ class _LoginWidgetState extends State<LoginWidget> {
               mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (FFDevEnvironmentValues().developmentnotice)
+                  Text(
+                    'This is the development version not for production use',
+                    textAlign: TextAlign.center,
+                    style: FlutterFlowTheme.of(context).bodyMedium.override(
+                          font: GoogleFonts.inter(
+                            fontWeight: FlutterFlowTheme.of(context)
+                                .bodyMedium
+                                .fontWeight,
+                            fontStyle: FlutterFlowTheme.of(context)
+                                .bodyMedium
+                                .fontStyle,
+                          ),
+                          color: FlutterFlowTheme.of(context).error,
+                          letterSpacing: 0.0,
+                          fontWeight: FlutterFlowTheme.of(context)
+                              .bodyMedium
+                              .fontWeight,
+                          fontStyle:
+                              FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                        ),
+                  ),
                 Padding(
                   padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 32.0),
                   child: Column(
@@ -81,30 +103,21 @@ class _LoginWidgetState extends State<LoginWidget> {
                         mainAxisSize: MainAxisSize.max,
                         children: [
                           Align(
-                            alignment: AlignmentDirectional(1.0, 1.0),
+                            alignment: AlignmentDirectional(0.0, 0.0),
                             child: Padding(
                               padding: EdgeInsetsDirectional.fromSTEB(
-                                  20.0, 0.0, 0.0, 0.0),
+                                  0.0, 200.0, 0.0, 0.0),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(8.0),
-                                child: Image.network(
-                                  'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/pack-ready-urk6oz/assets/457vvrwloaby/output-onlinepngtools-2.png',
-                                  width: 55.0,
-                                  height: 68.3,
+                                child: Image.asset(
+                                  Theme.of(context).brightness ==
+                                          Brightness.dark
+                                      ? 'assets/images/stowtypography.png'
+                                      : 'assets/images/stowicondark.png',
+                                  width: 362.7,
+                                  height: 70.7,
                                   fit: BoxFit.cover,
                                 ),
-                              ),
-                            ),
-                          ),
-                          Align(
-                            alignment: AlignmentDirectional(0.0, 0.0),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(8.0),
-                              child: Image.network(
-                                'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/pack-ready-urk6oz/assets/00zgosu7a8ay/output-onlinepngtools.png',
-                                width: 232.9,
-                                height: 78.4,
-                                fit: BoxFit.cover,
                               ),
                             ),
                           ),
@@ -116,7 +129,7 @@ class _LoginWidgetState extends State<LoginWidget> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Text(
-                            'Smart checklists for every journey',
+                            'Your copilot for travel.',
                             textAlign: TextAlign.center,
                             style: FlutterFlowTheme.of(context)
                                 .bodyMedium
@@ -341,9 +354,13 @@ class _LoginWidgetState extends State<LoginWidget> {
                                 FlutterFlowTheme.of(context).neutralPanel,
                             suffixIcon: InkWell(
                               onTap: () async {
-                                safeSetState(() =>
-                                    _model.txtLoginPasswordVisibility =
-                                        !_model.txtLoginPasswordVisibility);
+                                await ffTogglePasswordVisibility(
+                                  _model.txtLoginPasswordFocusNode,
+                                  _model.txtLoginPasswordTextController,
+                                  () => safeSetState(() =>
+                                      _model.txtLoginPasswordVisibility =
+                                          !_model.txtLoginPasswordVisibility),
+                                );
                               },
                               focusNode: _model
                                   .txtLoginPasswordPasswordVisibilityFocusNode
@@ -390,6 +407,10 @@ class _LoginWidgetState extends State<LoginWidget> {
                             onPressed: () async {
                               logFirebaseEvent('LOGIN_PAGE_LOGIN_BTN_ON_TAP');
                               await authManager.refreshUser();
+                              if (_model.formKey.currentState == null ||
+                                  !_model.formKey.currentState!.validate()) {
+                                return;
+                              }
                               GoRouter.of(context).prepareAuthEvent();
 
                               final user = await authManager.signInWithEmail(
@@ -413,7 +434,7 @@ class _LoginWidgetState extends State<LoginWidget> {
                                     ),
                                   });
 
-                                  context.pushNamedAuth(
+                                  context.goNamedAuth(
                                       MainscreenWidget.routeName,
                                       context.mounted);
                                 } else {
@@ -423,18 +444,22 @@ class _LoginWidgetState extends State<LoginWidget> {
                                     rated: false,
                                   ));
 
-                                  context.pushNamedAuth(
+                                  context.goNamedAuth(
                                       ProfileSetupInfoWidget.routeName,
                                       context.mounted);
                                 }
                               } else {
+                                GoRouter.of(context).prepareAuthEvent();
+                                await authManager.signOut();
+                                GoRouter.of(context).clearRedirectLocation();
+
                                 await showDialog(
                                   context: context,
                                   builder: (alertDialogContext) {
                                     return AlertDialog(
-                                      title: Text('Error'),
+                                      title: Text('Verify your email'),
                                       content: Text(
-                                          'Account not verified check email'),
+                                          'Open the verification link in your email before logging in. To request another link, enter your email and password and select Resend verification email.'),
                                       actions: [
                                         TextButton(
                                           onPressed: () =>
@@ -572,6 +597,140 @@ class _LoginWidgetState extends State<LoginWidget> {
                               ],
                             ),
                           ),
+                          Row(
+                            mainAxisSize: MainAxisSize.max,
+                            mainAxisAlignment:
+                                (FFMainAxisAlignment.center).flutterValue,
+                            children: [
+                              InkWell(
+                                splashColor: Colors.transparent,
+                                focusColor: Colors.transparent,
+                                hoverColor: Colors.transparent,
+                                highlightColor: Colors.transparent,
+                                onTap: () async {
+                                  logFirebaseEvent(
+                                      'LOGIN_PAGE_ResendVerification_ON_TAP');
+                                  await authManager.refreshUser();
+                                  if (_model.formKey.currentState == null ||
+                                      !_model.formKey.currentState!
+                                          .validate()) {
+                                    return;
+                                  }
+                                  GoRouter.of(context).prepareAuthEvent();
+
+                                  final user =
+                                      await authManager.signInWithEmail(
+                                    context,
+                                    _model.txtLoginEmailTextController.text,
+                                    _model.txtLoginPasswordTextController.text,
+                                  );
+                                  if (user == null) {
+                                    return;
+                                  }
+
+                                  if (currentUserEmailVerified) {
+                                    GoRouter.of(context).prepareAuthEvent();
+                                    await authManager.signOut();
+                                    GoRouter.of(context)
+                                        .clearRedirectLocation();
+
+                                    await showDialog(
+                                      context: context,
+                                      builder: (alertDialogContext) {
+                                        return AlertDialog(
+                                          title: Text('Already verified'),
+                                          content: Text(
+                                              'Your email is verified. Please log in again.'),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () => Navigator.pop(
+                                                  alertDialogContext),
+                                              child: Text('OK'),
+                                            ),
+                                          ],
+                                        );
+                                      },
+                                    );
+                                  } else {
+                                    try {
+                                      await authManager.sendEmailVerification();
+                                      GoRouter.of(context).prepareAuthEvent();
+                                      await authManager.signOut();
+                                      GoRouter.of(context)
+                                          .clearRedirectLocation();
+
+                                      await showDialog(
+                                        context: context,
+                                        builder: (alertDialogContext) {
+                                          return AlertDialog(
+                                            title: Text('Check your email'),
+                                            content: Text(
+                                                'Verification email sent. Open the link before logging in.'),
+                                            actions: [
+                                              TextButton(
+                                                onPressed: () => Navigator.pop(
+                                                    alertDialogContext),
+                                                child: Text('OK'),
+                                              ),
+                                            ],
+                                          );
+                                        },
+                                      );
+                                    } catch (error_zhejksdy, stackTrace_zhejksdy) {
+                                      GoRouter.of(context).prepareAuthEvent();
+                                      await authManager.signOut();
+                                      GoRouter.of(context)
+                                          .clearRedirectLocation();
+
+                                      await showDialog(
+                                        context: context,
+                                        builder: (alertDialogContext) {
+                                          return AlertDialog(
+                                            title: Text('Email not sent'),
+                                            content: Text(
+                                                'Could not send verification email. Please try again later.'),
+                                            actions: [
+                                              TextButton(
+                                                onPressed: () => Navigator.pop(
+                                                    alertDialogContext),
+                                                child: Text('OK'),
+                                              ),
+                                            ],
+                                          );
+                                        },
+                                      );
+                                    }
+                                  }
+                                },
+                                child: Text(
+                                  'Resend verification email',
+                                  style: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .override(
+                                        font: GoogleFonts.inter(
+                                          fontWeight:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodyMedium
+                                                  .fontWeight,
+                                          fontStyle:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodyMedium
+                                                  .fontStyle,
+                                        ),
+                                        color: FlutterFlowTheme.of(context)
+                                            .primary,
+                                        letterSpacing: 0.0,
+                                        fontWeight: FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .fontWeight,
+                                        fontStyle: FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .fontStyle,
+                                      ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ].divide(SizedBox(height: 8.0)),
                       ),
                       Row(
@@ -625,29 +784,10 @@ class _LoginWidgetState extends State<LoginWidget> {
                           ),
                         ].divide(SizedBox(width: 16.0)),
                       ),
-                      InkWell(
-                        splashColor: Colors.transparent,
-                        focusColor: Colors.transparent,
-                        hoverColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                        onTap: () async {
-                          logFirebaseEvent(
-                              'LOGIN_PAGE_Container_9pck2uv5_ON_TAP');
-                          GoRouter.of(context).prepareAuthEvent();
-                          final user =
-                              await authManager.signInWithGoogle(context);
-                          if (user == null) {
-                            return;
-                          }
-
-                          context.goNamedAuth(
-                              MainscreenWidget.routeName, context.mounted);
-                        },
-                        child: wrapWithModel(
-                          model: _model.googleSigninButtonModel,
-                          updateCallback: () => safeSetState(() {}),
-                          child: GoogleSigninButtonWidget(),
-                        ),
+                      wrapWithModel(
+                        model: _model.googleSigninButtonModel,
+                        updateCallback: () => safeSetState(() {}),
+                        child: GoogleSigninButtonWidget(),
                       ),
                     ].divide(SizedBox(height: 24.0)),
                   ),

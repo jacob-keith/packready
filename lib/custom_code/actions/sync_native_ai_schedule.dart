@@ -55,8 +55,14 @@ Future<void> syncNativeAiSchedule(
       start: draft.calendarStart,
       end: draft.calendarEnd,
       allDay: draft.calendarAllDay,
-      editableDay: draft.repeat == null && !draft.scheduleMissing,
-      scheduleLabel: draft.scheduleLabel,
+      editableDay: calendar?.eventId == null &&
+          draft.repeat == null &&
+          !draft.scheduleMissing,
+      scheduleLabel: calendar?.eventId == null
+          ? draft.scheduleLabel
+          : draft.calendarAllDay
+              ? 'Calendar · ${draft.scheduleLabel} · All day'
+              : 'Calendar · ${draft.scheduleLabel} – ${dateTimeFormat('EEE, MMM d · h:mm a', draft.calendarEnd)}',
       exceptions: draft.exceptions,
       location: draft.location,
       alsoSaveTemplate: draft.alsoSaveTemplate,

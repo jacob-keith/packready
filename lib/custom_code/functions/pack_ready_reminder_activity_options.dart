@@ -20,7 +20,18 @@ List<String>? packReadyReminderActivityOptions(
   List<PackReadyReminderRowStruct>? rows,
   bool? labels,
 ) {
-  return (rows ?? const <PackReadyReminderRowStruct>[])
-      .map((row) => labels == true ? row.title : row.listPath)
-      .toList();
+  final options = rows ?? const <PackReadyReminderRowStruct>[];
+  if (labels != true) return options.map((row) => row.listPath).toList();
+  final seen = <String>{};
+  final duplicates = {
+    for (final row in options)
+      if (!seen.add(row.title)) row.title
+  };
+  return [
+    for (final row in options)
+      if (duplicates.contains(row.title) && row.date != null)
+        row.title + ' · ' + DateFormat('MMM d, h:mm a').format(row.date!)
+      else
+        row.title,
+  ];
 }

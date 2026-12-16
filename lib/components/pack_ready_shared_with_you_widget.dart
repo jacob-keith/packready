@@ -529,8 +529,26 @@ class _PackReadySharedWithYouWidgetState
                                                         : () async {
                                                             logFirebaseEvent(
                                                                 'PACK_READY_SHARED_WITH_YOU_SharedTemplat');
+                                                            var _shouldSetState =
+                                                                false;
                                                             if (!_model
                                                                 .connectionBusy!) {
+                                                              _model.canCopy =
+                                                                  await actions
+                                                                      .checkDemoAccess(
+                                                                context,
+                                                                'template',
+                                                                '',
+                                                              );
+                                                              _shouldSetState =
+                                                                  true;
+                                                              if (!_model
+                                                                  .canCopy!) {
+                                                                if (_shouldSetState)
+                                                                  safeSetState(
+                                                                      () {});
+                                                                return;
+                                                              }
                                                               _model.connectionBusy =
                                                                   true;
                                                               safeSetState(
@@ -546,6 +564,8 @@ class _PackReadySharedWithYouWidgetState
                                                                 itemItem.id,
                                                                 widget!.demoId,
                                                               );
+                                                              _shouldSetState =
+                                                                  true;
                                                               if (!(_model
                                                                       .connectionOperationError ==
                                                                   '')) {
@@ -560,8 +580,9 @@ class _PackReadySharedWithYouWidgetState
                                                               safeSetState(
                                                                   () {});
                                                             }
-
-                                                            safeSetState(() {});
+                                                            if (_shouldSetState)
+                                                              safeSetState(
+                                                                  () {});
                                                           },
                                                   ),
                                                 ),
@@ -794,7 +815,7 @@ class _PackReadySharedWithYouWidgetState
                                               if (itemItem.added)
                                                 AlignedTooltip(
                                                   content: Text(
-                                                    'Added',
+                                                    'Added to My Activities',
                                                     style: TextStyle(),
                                                   ),
                                                   preferredDirection:
@@ -882,7 +903,13 @@ class _PackReadySharedWithYouWidgetState
                                                                         .connectionOperationError2;
                                                                 safeSetState(
                                                                     () {});
+                                                              } else {
+                                                                _model.connectionMessage =
+                                                                    'Added without a date. Set a departure in My Activities to show it on Home.';
+                                                                safeSetState(
+                                                                    () {});
                                                               }
+
                                                               _model.connectionBusy =
                                                                   false;
                                                               safeSetState(
