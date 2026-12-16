@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/images/stowicondark.png" alt="Stow app icon" width="112" />
+  <img src="docs/res/images/stowhomeicon3.png" alt="Stow app icon" width="140" />
 </p>
 
 <h1 align="center">Stow</h1>
