@@ -59,13 +59,13 @@ personalized organization, and efficient packing.
   </tr>
   <tr>
     <td align="center">
-      <img src="docs/res/images/home.jpeg" width="240" alt="Home Dashboard" />
+      <img src="https://raw.githubusercontent.com/jacob-keith/packready/flutterflow/docs/res/images/home.jpg" width="240" alt="Home Dashboard" />
     </td>
     <td align="center">
-      <img src="docs/res/images/calendar.jpeg" width="240" alt="Calendar" />
+      <img src="https://raw.githubusercontent.com/jacob-keith/packready/flutterflow/docs/res/images/calendar.jpg" width="240" alt="Calendar" />
     </td>
     <td align="center">
-      <img src="docs/res/images/connections.jpeg" width="240" alt="Connections" />
+      <img src="https://raw.githubusercontent.com/jacob-keith/packready/flutterflow/docs/res/images/connections.jpg" width="240" alt="Connections" />
     </td>
   </tr>
   <tr>
@@ -80,13 +80,13 @@ personalized organization, and efficient packing.
   </tr>
   <tr>
     <td align="center">
-      <img src="docs/res/images/reminders.jpeg" width="240" alt="Reminders" />
+      <img src="https://raw.githubusercontent.com/jacob-keith/packready/flutterflow/docs/res/images/reminders.jpg" width="240" alt="Reminders" />
     </td>
     <td align="center">
-      <img src="docs/res/images/history.jpeg" width="240" alt="Packing History" />
+      <img src="https://raw.githubusercontent.com/jacob-keith/packready/flutterflow/docs/res/images/history.jpg" width="240" alt="Packing History" />
     </td>
     <td align="center">
-      <img src="docs/res/images/help-center.jpeg" width="240" alt="Help Center" />
+      <img src="https://raw.githubusercontent.com/jacob-keith/packready/flutterflow/docs/res/images/help-center.jpg" width="240" alt="Help Center" />
     </td>
   </tr>
   <tr>
