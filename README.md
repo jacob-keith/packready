@@ -23,7 +23,7 @@
 
 ## Overview
 
-Stow helps users prepare for activities and trips without relying entirely on memory. It combines personalized packing lists, reusable activity templates, AI-assisted planning, weather information, reminders, and packing history in one application.
+Stow (formerly PackReady) helps users prepare for activities and trips without relying entirely on memory. It combines personalized packing lists, reusable activity templates, AI-assisted planning, weather information, reminders, and packing history in one application.
 
 Developed collaboratively for **CSC305: Software Engineering at the University of Rhode Island (Fall 2026)**, Stow applies full-stack development, user-centered design, Agile Scrum, version control, and software quality assurance to a real-world organization problem.
 
