@@ -25,12 +25,14 @@ class HomeTimelineItemStruct extends FFFirebaseStruct {
 
     /// HomeTimelineItem.packed
     bool? packed,
+    PackItemStruct? sourceItem,
     FirestoreUtilData firestoreUtilData = const FirestoreUtilData(),
   })  : _listRef = listRef,
         _itemIndex = itemIndex,
         _name = name,
         _detail = detail,
         _packed = packed,
+        _sourceItem = sourceItem,
         super(firestoreUtilData);
 
   // "listRef" field.
@@ -70,6 +72,17 @@ class HomeTimelineItemStruct extends FFFirebaseStruct {
 
   bool hasPacked() => _packed != null;
 
+  // "sourceItem" field.
+  PackItemStruct? _sourceItem;
+  PackItemStruct get sourceItem => _sourceItem ?? PackItemStruct();
+  set sourceItem(PackItemStruct? val) => _sourceItem = val;
+
+  void updateSourceItem(Function(PackItemStruct) updateFn) {
+    updateFn(_sourceItem ??= PackItemStruct());
+  }
+
+  bool hasSourceItem() => _sourceItem != null;
+
   static HomeTimelineItemStruct fromMap(Map<String, dynamic> data) =>
       HomeTimelineItemStruct(
         listRef: data['listRef'] as DocumentReference?,
@@ -77,6 +90,9 @@ class HomeTimelineItemStruct extends FFFirebaseStruct {
         name: data['name'] as String?,
         detail: data['detail'] as String?,
         packed: data['packed'] as bool?,
+        sourceItem: data['sourceItem'] is PackItemStruct
+            ? data['sourceItem']
+            : PackItemStruct.maybeFromMap(data['sourceItem']),
       );
 
   static HomeTimelineItemStruct? maybeFromMap(dynamic data) => data is Map
@@ -89,6 +105,7 @@ class HomeTimelineItemStruct extends FFFirebaseStruct {
         'name': _name,
         'detail': _detail,
         'packed': _packed,
+        'sourceItem': _sourceItem?.toMap(),
       }.withoutNulls;
 
   @override
@@ -112,6 +129,10 @@ class HomeTimelineItemStruct extends FFFirebaseStruct {
         'packed': serializeParam(
           _packed,
           ParamType.bool,
+        ),
+        'sourceItem': serializeParam(
+          _sourceItem,
+          ParamType.DataStruct,
         ),
       }.withoutNulls;
 
@@ -144,6 +165,12 @@ class HomeTimelineItemStruct extends FFFirebaseStruct {
           ParamType.bool,
           false,
         ),
+        sourceItem: deserializeStructParam(
+          data['sourceItem'],
+          ParamType.DataStruct,
+          false,
+          structBuilder: PackItemStruct.fromSerializableMap,
+        ),
       );
 
   @override
@@ -156,12 +183,13 @@ class HomeTimelineItemStruct extends FFFirebaseStruct {
         itemIndex == other.itemIndex &&
         name == other.name &&
         detail == other.detail &&
-        packed == other.packed;
+        packed == other.packed &&
+        sourceItem == other.sourceItem;
   }
 
   @override
-  int get hashCode =>
-      const ListEquality().hash([listRef, itemIndex, name, detail, packed]);
+  int get hashCode => const ListEquality()
+      .hash([listRef, itemIndex, name, detail, packed, sourceItem]);
 }
 
 HomeTimelineItemStruct createHomeTimelineItemStruct({
@@ -170,6 +198,7 @@ HomeTimelineItemStruct createHomeTimelineItemStruct({
   String? name,
   String? detail,
   bool? packed,
+  PackItemStruct? sourceItem,
   Map<String, dynamic> fieldValues = const {},
   bool clearUnsetFields = true,
   bool create = false,
@@ -181,6 +210,7 @@ HomeTimelineItemStruct createHomeTimelineItemStruct({
       name: name,
       detail: detail,
       packed: packed,
+      sourceItem: sourceItem ?? (clearUnsetFields ? PackItemStruct() : null),
       firestoreUtilData: FirestoreUtilData(
         clearUnsetFields: clearUnsetFields,
         create: create,
@@ -237,6 +267,14 @@ Map<String, dynamic> getHomeTimelineItemFirestoreData(
     return {};
   }
   final firestoreData = mapToFirestore(homeTimelineItem.toMap());
+
+  // Handle nested data for "sourceItem" field.
+  addPackItemStructData(
+    firestoreData,
+    homeTimelineItem.hasSourceItem() ? homeTimelineItem.sourceItem : null,
+    'sourceItem',
+    forFieldValue,
+  );
 
   // Add any Firestore field values
   mapToFirestore(homeTimelineItem.firestoreUtilData.fieldValues)

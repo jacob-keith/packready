@@ -59,14 +59,14 @@ Future<void> watchHistory(BuildContext context) async {
         final when = trip.leaveDate?.toLocal();
         final total = trip.items.length;
         final packed = trip.items.where((item) => item.packed).length;
-        final complete = trip.completed || (total > 0 && packed == total);
+        final complete = total > 0 && packed == total;
         return HistoryTripStruct(
           listRef: trip.reference,
           title: name.isEmpty ? 'Packing list' : name,
           activity: activity,
           details: [
             if (activity.isNotEmpty) activity,
-            if (when != null) dateTimeFormat('MMM d, y', when),
+            when == null ? 'No date' : dateTimeFormat('MMM d, y', when),
           ].join(' · '),
           itemCount: total,
           progress: total == 0 ? '0 items' : '$packed of $total packed',

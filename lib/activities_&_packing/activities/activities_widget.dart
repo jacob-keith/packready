@@ -1164,7 +1164,7 @@ class _ActivitiesWidgetState extends State<ActivitiesWidget>
                                                                             FFButtonWidget(
                                                                               onPressed: () async {
                                                                                 logFirebaseEvent('ACTIVITIES_CreateFromSelectedStarter_ON_');
-                                                                                FFAppState().removeFromCustomItems(entryItem);
+                                                                                FFAppState().removeAtIndexFromCustomItems(entryIndex);
                                                                                 safeSetState(() {});
                                                                               },
                                                                               text: 'Remove',
@@ -1819,12 +1819,16 @@ class _ActivitiesWidgetState extends State<ActivitiesWidget>
                                                 TextBaseline.alphabetic,
                                             children: [
                                               FFButtonWidget(
-                                                onPressed: () async {
-                                                  logFirebaseEvent(
-                                                      'ACTIVITIES_BackToCreateStarters_ON_TAP');
-                                                  _model.scheduleStep = false;
-                                                  safeSetState(() {});
-                                                },
+                                                onPressed:
+                                                    _model.activitySaving!
+                                                        ? null
+                                                        : () async {
+                                                            logFirebaseEvent(
+                                                                'ACTIVITIES_BackToCreateStarters_ON_TAP');
+                                                            _model.scheduleStep =
+                                                                false;
+                                                            safeSetState(() {});
+                                                          },
                                                 text: 'Back',
                                                 icon: Icon(
                                                   Icons.arrow_back,
@@ -2421,7 +2425,7 @@ class _ActivitiesWidgetState extends State<ActivitiesWidget>
                                                                             .alphabetic,
                                                                     children: [
                                                                       Text(
-                                                                        'Recurring',
+                                                                        'Recurring tag',
                                                                         style: FlutterFlowTheme.of(context)
                                                                             .labelMedium
                                                                             .override(
@@ -2478,75 +2482,119 @@ class _ActivitiesWidgetState extends State<ActivitiesWidget>
                                                                       ),
                                                                     );
                                                                   } else {
-                                                                    _model.activitySaving =
-                                                                        true;
-                                                                    safeSetState(
-                                                                        () {});
-                                                                    // Save activity and packing items
-                                                                    _model.savedActivity =
-                                                                        await actions
-                                                                            .saveNativeActivity(
-                                                                      context,
-                                                                      false,
-                                                                      true,
-                                                                      _model
-                                                                          .activityNameTextController
-                                                                          .text,
-                                                                      _model
-                                                                          .activityLocationTextController
-                                                                          .text,
-                                                                      ((DateTime?
-                                                                              value) {
-                                                                        return value !=
-                                                                            null;
-                                                                      }(_model
-                                                                              .leaveDate))!
-                                                                          ? _model
-                                                                              .leaveDate
-                                                                          : ((DateTime?
-                                                                              now) {
-                                                                              return (now ?? DateTime.now()).add(const Duration(minutes: 15));
-                                                                            }(getCurrentTimestamp)),
-                                                                      _model
-                                                                          .activityRecurring,
-                                                                      FFAppState()
-                                                                          .customItems
-                                                                          .toList(),
-                                                                    );
-                                                                    _model.activitySaving =
-                                                                        false;
-                                                                    safeSetState(
-                                                                        () {});
-                                                                    if (((DocumentReference?
-                                                                        value) {
+                                                                    if (((DateTime?
+                                                                        departure) {
+                                                                      return departure !=
+                                                                              null &&
+                                                                          departure
+                                                                              .isAfter(DateTime.now());
+                                                                    }((((DateTime?
+                                                                            value) {
                                                                       return value !=
                                                                           null;
                                                                     }(_model
-                                                                        .savedActivity))!) {
-                                                                      // Open Packing List
-
-                                                                      context
-                                                                          .goNamed(
-                                                                        PackingListWidget
-                                                                            .routeName,
-                                                                        queryParameters:
-                                                                            {
-                                                                          'listRef':
-                                                                              serializeParam(
-                                                                            _model.savedActivity,
-                                                                            ParamType.DocumentReference,
-                                                                          ),
-                                                                        }.withoutNulls,
+                                                                            .leaveDate))!
+                                                                        ? _model
+                                                                            .leaveDate
+                                                                        : ((DateTime?
+                                                                            now) {
+                                                                            return (now ?? DateTime.now()).add(const Duration(minutes: 15));
+                                                                          }(getCurrentTimestamp)))))!) {
+                                                                      _model.activitySaving =
+                                                                          true;
+                                                                      safeSetState(
+                                                                          () {});
+                                                                      // Save activity and packing items
+                                                                      _model.savedActivity =
+                                                                          await actions
+                                                                              .saveNativeActivity(
+                                                                        context,
+                                                                        false,
+                                                                        true,
+                                                                        _model
+                                                                            .activityNameTextController
+                                                                            .text,
+                                                                        _model
+                                                                            .activityLocationTextController
+                                                                            .text,
+                                                                        ((DateTime?
+                                                                                value) {
+                                                                          return value !=
+                                                                              null;
+                                                                        }(_model
+                                                                                .leaveDate))!
+                                                                            ? _model
+                                                                                .leaveDate
+                                                                            : ((DateTime?
+                                                                                now) {
+                                                                                return (now ?? DateTime.now()).add(const Duration(minutes: 15));
+                                                                              }(getCurrentTimestamp)),
+                                                                        _model
+                                                                            .activityRecurring,
+                                                                        FFAppState()
+                                                                            .customItems
+                                                                            .toList(),
                                                                       );
+                                                                      _model.activitySaving =
+                                                                          false;
+                                                                      safeSetState(
+                                                                          () {});
+                                                                      if (((DocumentReference?
+                                                                          value) {
+                                                                        return value !=
+                                                                            null;
+                                                                      }(_model
+                                                                          .savedActivity))!) {
+                                                                        if (((String?
+                                                                            activity) {
+                                                                          return activity ==
+                                                                              'Custom';
+                                                                        }(FFAppState()
+                                                                            .selectedActivity))!) {
+                                                                          FFAppState().customItems =
+                                                                              [];
+                                                                          safeSetState(
+                                                                              () {});
+                                                                        }
+                                                                        // Open Packing List
+
+                                                                        context
+                                                                            .goNamed(
+                                                                          PackingListWidget
+                                                                              .routeName,
+                                                                          queryParameters:
+                                                                              {
+                                                                            'listRef':
+                                                                                serializeParam(
+                                                                              _model.savedActivity,
+                                                                              ParamType.DocumentReference,
+                                                                            ),
+                                                                          }.withoutNulls,
+                                                                        );
+                                                                      } else {
+                                                                        // Show save error
+                                                                        ScaffoldMessenger.of(context)
+                                                                            .showSnackBar(
+                                                                          SnackBar(
+                                                                            content:
+                                                                                Text(
+                                                                              FFAppState().packingSaveMessage,
+                                                                              style: TextStyle(),
+                                                                            ),
+                                                                            duration:
+                                                                                Duration(milliseconds: 4000),
+                                                                          ),
+                                                                        );
+                                                                      }
                                                                     } else {
-                                                                      // Show message: Could not save your activity. Reopen it or try again.
+                                                                      // Choose a future date and time.
                                                                       ScaffoldMessenger.of(
                                                                               context)
                                                                           .showSnackBar(
                                                                         SnackBar(
                                                                           content:
                                                                               Text(
-                                                                            'Could not save your activity. Reopen it or try again.',
+                                                                            'Choose a future date and time.',
                                                                             style:
                                                                                 TextStyle(),
                                                                           ),

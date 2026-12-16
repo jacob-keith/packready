@@ -22,11 +22,13 @@ class NativePackingRowStruct extends FFFirebaseStruct {
 
     /// NativePackingRow.originalIndex
     int? originalIndex,
+    PackItemStruct? sourceItem,
     FirestoreUtilData firestoreUtilData = const FirestoreUtilData(),
   })  : _name = name,
         _detail = detail,
         _packed = packed,
         _originalIndex = originalIndex,
+        _sourceItem = sourceItem,
         super(firestoreUtilData);
 
   // "name" field.
@@ -60,12 +62,26 @@ class NativePackingRowStruct extends FFFirebaseStruct {
 
   bool hasOriginalIndex() => _originalIndex != null;
 
+  // "sourceItem" field.
+  PackItemStruct? _sourceItem;
+  PackItemStruct get sourceItem => _sourceItem ?? PackItemStruct();
+  set sourceItem(PackItemStruct? val) => _sourceItem = val;
+
+  void updateSourceItem(Function(PackItemStruct) updateFn) {
+    updateFn(_sourceItem ??= PackItemStruct());
+  }
+
+  bool hasSourceItem() => _sourceItem != null;
+
   static NativePackingRowStruct fromMap(Map<String, dynamic> data) =>
       NativePackingRowStruct(
         name: data['name'] as String?,
         detail: data['detail'] as String?,
         packed: data['packed'] as bool?,
         originalIndex: castToType<int>(data['originalIndex']),
+        sourceItem: data['sourceItem'] is PackItemStruct
+            ? data['sourceItem']
+            : PackItemStruct.maybeFromMap(data['sourceItem']),
       );
 
   static NativePackingRowStruct? maybeFromMap(dynamic data) => data is Map
@@ -77,6 +93,7 @@ class NativePackingRowStruct extends FFFirebaseStruct {
         'detail': _detail,
         'packed': _packed,
         'originalIndex': _originalIndex,
+        'sourceItem': _sourceItem?.toMap(),
       }.withoutNulls;
 
   @override
@@ -96,6 +113,10 @@ class NativePackingRowStruct extends FFFirebaseStruct {
         'originalIndex': serializeParam(
           _originalIndex,
           ParamType.int,
+        ),
+        'sourceItem': serializeParam(
+          _sourceItem,
+          ParamType.DataStruct,
         ),
       }.withoutNulls;
 
@@ -122,6 +143,12 @@ class NativePackingRowStruct extends FFFirebaseStruct {
           ParamType.int,
           false,
         ),
+        sourceItem: deserializeStructParam(
+          data['sourceItem'],
+          ParamType.DataStruct,
+          false,
+          structBuilder: PackItemStruct.fromSerializableMap,
+        ),
       );
 
   @override
@@ -133,12 +160,13 @@ class NativePackingRowStruct extends FFFirebaseStruct {
         name == other.name &&
         detail == other.detail &&
         packed == other.packed &&
-        originalIndex == other.originalIndex;
+        originalIndex == other.originalIndex &&
+        sourceItem == other.sourceItem;
   }
 
   @override
-  int get hashCode =>
-      const ListEquality().hash([name, detail, packed, originalIndex]);
+  int get hashCode => const ListEquality()
+      .hash([name, detail, packed, originalIndex, sourceItem]);
 }
 
 NativePackingRowStruct createNativePackingRowStruct({
@@ -146,6 +174,7 @@ NativePackingRowStruct createNativePackingRowStruct({
   String? detail,
   bool? packed,
   int? originalIndex,
+  PackItemStruct? sourceItem,
   Map<String, dynamic> fieldValues = const {},
   bool clearUnsetFields = true,
   bool create = false,
@@ -156,6 +185,7 @@ NativePackingRowStruct createNativePackingRowStruct({
       detail: detail,
       packed: packed,
       originalIndex: originalIndex,
+      sourceItem: sourceItem ?? (clearUnsetFields ? PackItemStruct() : null),
       firestoreUtilData: FirestoreUtilData(
         clearUnsetFields: clearUnsetFields,
         create: create,
@@ -212,6 +242,14 @@ Map<String, dynamic> getNativePackingRowFirestoreData(
     return {};
   }
   final firestoreData = mapToFirestore(nativePackingRow.toMap());
+
+  // Handle nested data for "sourceItem" field.
+  addPackItemStructData(
+    firestoreData,
+    nativePackingRow.hasSourceItem() ? nativePackingRow.sourceItem : null,
+    'sourceItem',
+    forFieldValue,
+  );
 
   // Add any Firestore field values
   mapToFirestore(nativePackingRow.firestoreUtilData.fieldValues)

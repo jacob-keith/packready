@@ -42,6 +42,11 @@ class FFAppState extends ChangeNotifier {
       _savedTravelStyle =
           prefs.getString('ff_savedTravelStyle') ?? _savedTravelStyle;
     });
+    _safeInit(() {
+      _weatherIntegrationEnabled =
+          prefs.getBool('ff_weatherIntegrationEnabled') ??
+              _weatherIntegrationEnabled;
+    });
   }
 
   void update(VoidCallback callback) {
@@ -894,6 +899,121 @@ class FFAppState extends ChangeNotifier {
   void updatePackReadySharedWithYouStruct(
       Function(PackReadyConnectionsDataStruct) updateFn) {
     updateFn(_packReadySharedWithYou);
+  }
+
+  /// App state weatherIntegrationEnabled
+  bool _weatherIntegrationEnabled = true;
+  bool get weatherIntegrationEnabled => _weatherIntegrationEnabled;
+  set weatherIntegrationEnabled(bool value) {
+    _weatherIntegrationEnabled = value;
+    prefs.setBool('ff_weatherIntegrationEnabled', value);
+  }
+
+  /// App state homeSelectedTripIndex
+  int _homeSelectedTripIndex = -1;
+  int get homeSelectedTripIndex => _homeSelectedTripIndex;
+  set homeSelectedTripIndex(int value) {
+    _homeSelectedTripIndex = value;
+  }
+
+  List<HelpTopicStruct> _helpTopics = [];
+  List<HelpTopicStruct> get helpTopics => _helpTopics;
+  set helpTopics(List<HelpTopicStruct> value) {
+    _helpTopics = value;
+  }
+
+  void addToHelpTopics(HelpTopicStruct value) {
+    helpTopics.add(value);
+  }
+
+  void removeFromHelpTopics(HelpTopicStruct value) {
+    helpTopics.remove(value);
+  }
+
+  void removeAtIndexFromHelpTopics(int index) {
+    helpTopics.removeAt(index);
+  }
+
+  void updateHelpTopicsAtIndex(
+    int index,
+    HelpTopicStruct Function(HelpTopicStruct) updateFn,
+  ) {
+    helpTopics[index] = updateFn(_helpTopics[index]);
+  }
+
+  void insertAtIndexInHelpTopics(int index, HelpTopicStruct value) {
+    helpTopics.insert(index, value);
+  }
+
+  List<HelpArticleStruct> _helpArticles = [];
+  List<HelpArticleStruct> get helpArticles => _helpArticles;
+  set helpArticles(List<HelpArticleStruct> value) {
+    _helpArticles = value;
+  }
+
+  void addToHelpArticles(HelpArticleStruct value) {
+    helpArticles.add(value);
+  }
+
+  void removeFromHelpArticles(HelpArticleStruct value) {
+    helpArticles.remove(value);
+  }
+
+  void removeAtIndexFromHelpArticles(int index) {
+    helpArticles.removeAt(index);
+  }
+
+  void updateHelpArticlesAtIndex(
+    int index,
+    HelpArticleStruct Function(HelpArticleStruct) updateFn,
+  ) {
+    helpArticles[index] = updateFn(_helpArticles[index]);
+  }
+
+  void insertAtIndexInHelpArticles(int index, HelpArticleStruct value) {
+    helpArticles.insert(index, value);
+  }
+
+  List<FaqStruct> _faqs = [];
+  List<FaqStruct> get faqs => _faqs;
+  set faqs(List<FaqStruct> value) {
+    _faqs = value;
+  }
+
+  void addToFaqs(FaqStruct value) {
+    faqs.add(value);
+  }
+
+  void removeFromFaqs(FaqStruct value) {
+    faqs.remove(value);
+  }
+
+  void removeAtIndexFromFaqs(int index) {
+    faqs.removeAt(index);
+  }
+
+  void updateFaqsAtIndex(
+    int index,
+    FaqStruct Function(FaqStruct) updateFn,
+  ) {
+    faqs[index] = updateFn(_faqs[index]);
+  }
+
+  void insertAtIndexInFaqs(int index, FaqStruct value) {
+    faqs.insert(index, value);
+  }
+
+  bool _planClockTick = false;
+  bool get planClockTick => _planClockTick;
+  set planClockTick(bool value) {
+    _planClockTick = value;
+  }
+
+  String _packingSaveMessage =
+      'Could not save your activity. Reopen it or try again.';
+  String get packingSaveMessage => _packingSaveMessage;
+  set packingSaveMessage(String value) {
+    _packingSaveMessage = value;
   }
 }
 

@@ -44,6 +44,8 @@ class _TestpageWidgetState extends State<TestpageWidget> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<FFAppState>();
+
     return GestureDetector(
       onTap: () {
         FocusScope.of(context).unfocus();
@@ -91,11 +93,12 @@ class _TestpageWidgetState extends State<TestpageWidget> {
                       (FFCrossAxisAlignment.center).flutterValue,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
-                    wrapWithModel(
-                      model: _model.weatherModel,
-                      updateCallback: () => safeSetState(() {}),
-                      child: WeatherWidget(),
-                    ),
+                    if (FFAppState().weatherIntegrationEnabled)
+                      wrapWithModel(
+                        model: _model.weatherModel,
+                        updateCallback: () => safeSetState(() {}),
+                        child: WeatherWidget(),
+                      ),
                   ],
                 ),
               ),

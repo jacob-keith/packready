@@ -1,8 +1,9 @@
 import '/auth/firebase_auth/auth_util.dart';
 import '/components/buttons_&_fields/button/button_widget.dart';
+import '/components/navigation/pack_ready_tab_bar/pack_ready_tab_bar_widget.dart';
+import '/components/profile_&_preferences/f_a_q_child/f_a_q_child_widget.dart';
 import '/components/profile_&_preferences/pref_child_defaults/pref_child_defaults_widget.dart';
 import '/components/profile_&_preferences/pref_child_staples/pref_child_staples_widget.dart';
-import '/components/profile_&_preferences/pref_section/pref_section_widget.dart';
 import '/components/trips_&_weather/stat_mini/stat_mini_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_animations.dart';
@@ -26,33 +27,29 @@ class ProfileModel extends FlutterFlowModel<ProfileWidget> {
   // Model for Button.
   late ButtonModel buttonModel;
   // Model for StatMini.
-  late StatMiniModel statMiniModel1;
-  // Model for StatMini.
-  late StatMiniModel statMiniModel2;
-  // Model for StatMini.
-  late StatMiniModel statMiniModel3;
-  // Model for PrefSection component.
-  late PrefSectionModel prefSectionModel1;
+  late StatMiniModel statMiniModel;
+  // Model for FAQChild component.
+  late FAQChildModel fAQChildModel;
   // Model for PrefSection.
-  late PrefSectionModel prefSectionModel2;
+  late FAQChildModel prefSectionModel;
+  // Model for PackReadyTabBar component.
+  late PackReadyTabBarModel packReadyTabBarModel;
 
   @override
   void initState(BuildContext context) {
     buttonModel = createModel(context, () => ButtonModel());
-    statMiniModel1 = createModel(context, () => StatMiniModel());
-    statMiniModel2 = createModel(context, () => StatMiniModel());
-    statMiniModel3 = createModel(context, () => StatMiniModel());
-    prefSectionModel1 = createModel(context, () => PrefSectionModel());
-    prefSectionModel2 = createModel(context, () => PrefSectionModel());
+    statMiniModel = createModel(context, () => StatMiniModel());
+    fAQChildModel = createModel(context, () => FAQChildModel());
+    prefSectionModel = createModel(context, () => FAQChildModel());
+    packReadyTabBarModel = createModel(context, () => PackReadyTabBarModel());
   }
 
   @override
   void dispose() {
     buttonModel.dispose();
-    statMiniModel1.dispose();
-    statMiniModel2.dispose();
-    statMiniModel3.dispose();
-    prefSectionModel1.dispose();
-    prefSectionModel2.dispose();
+    statMiniModel.dispose();
+    fAQChildModel.dispose();
+    prefSectionModel.dispose();
+    packReadyTabBarModel.dispose();
   }
 }

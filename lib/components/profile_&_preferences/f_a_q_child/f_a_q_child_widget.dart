@@ -1,4 +1,4 @@
-import '/components/profile_&_preferences/pref_section_component/pref_section_component_widget.dart';
+import '/components/profile_&_preferences/f_a_q_component/f_a_q_component_widget.dart';
 import '/flutter_flow/flutter_flow_animations.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -10,11 +10,11 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'pref_section_model.dart';
-export 'pref_section_model.dart';
+import 'f_a_q_child_model.dart';
+export 'f_a_q_child_model.dart';
 
-class PrefSectionWidget extends StatefulWidget {
-  const PrefSectionWidget({
+class FAQChildWidget extends StatefulWidget {
+  const FAQChildWidget({
     super.key,
     this.icon,
     String? title,
@@ -35,12 +35,12 @@ class PrefSectionWidget extends StatefulWidget {
   final Widget Function()? child;
 
   @override
-  State<PrefSectionWidget> createState() => _PrefSectionWidgetState();
+  State<FAQChildWidget> createState() => _FAQChildWidgetState();
 }
 
-class _PrefSectionWidgetState extends State<PrefSectionWidget>
+class _FAQChildWidgetState extends State<FAQChildWidget>
     with TickerProviderStateMixin {
-  late PrefSectionModel _model;
+  late FAQChildModel _model;
 
   final animationsMap = <String, AnimationInfo>{};
 
@@ -53,7 +53,7 @@ class _PrefSectionWidgetState extends State<PrefSectionWidget>
   @override
   void initState() {
     super.initState();
-    _model = createModel(context, () => PrefSectionModel());
+    _model = createModel(context, () => FAQChildModel());
 
     animationsMap.addAll({
       'containerOnPageLoadAnimation': AnimationInfo(
@@ -95,24 +95,18 @@ class _PrefSectionWidgetState extends State<PrefSectionWidget>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         wrapWithModel(
-          model: _model.prefSectionComponentModel,
+          model: _model.fAQComponentModel,
           updateCallback: () => safeSetState(() {}),
-          child: PrefSectionComponentWidget(
-            parameter1: widget!.icon,
-            parameter2: valueOrDefault<String>(
+          child: FAQComponentWidget(
+            question: valueOrDefault<String>(
               widget!.title,
               'Packing Defaults',
             ),
-            parameter3: valueOrDefault<String>(
+            answer: valueOrDefault<String>(
               widget!.subtitle,
               'Carry-on, 3-5 days',
             ),
-            parameter4: _model.isExpanded,
-            onHeaderTap: () async {
-              logFirebaseEvent('PREF_SECTION_Container_paj6sj51_CALLBACK');
-              _model.isExpanded = !(_model.isExpanded ?? true);
-              safeSetState(() {});
-            },
+            isOpen: _model.isExpanded!,
           ),
         ),
         if (_model.isExpanded ?? true)

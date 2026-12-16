@@ -52,11 +52,10 @@ class _PricingCardChildWidgetState extends State<PricingCardChildWidget> {
           updateCallback: () => safeSetState(() {}),
           child: PlanFeatureWidget(
             icon: Icon(
-              Icons.add,
-              color: Colors.transparent,
-              size: 0.0,
+              Icons.check_rounded,
+              color: FlutterFlowTheme.of(context).primary,
+              size: 18.0,
             ),
-            color: Color(0x00000000),
             text: 'Up to 3 packing template slots',
           ),
         ),
@@ -65,11 +64,10 @@ class _PricingCardChildWidgetState extends State<PricingCardChildWidget> {
           updateCallback: () => safeSetState(() {}),
           child: PlanFeatureWidget(
             icon: Icon(
-              Icons.add,
-              color: Colors.transparent,
-              size: 0.0,
+              Icons.check_rounded,
+              color: FlutterFlowTheme.of(context).primary,
+              size: 18.0,
             ),
-            color: Color(0x00000000),
             text: 'Basic packing templates',
           ),
         ),
@@ -78,11 +76,10 @@ class _PricingCardChildWidgetState extends State<PricingCardChildWidget> {
           updateCallback: () => safeSetState(() {}),
           child: PlanFeatureWidget(
             icon: Icon(
-              Icons.add,
-              color: Colors.transparent,
-              size: 0.0,
+              Icons.check_rounded,
+              color: FlutterFlowTheme.of(context).primary,
+              size: 18.0,
             ),
-            color: Color(0x00000000),
             text: 'Manual item management',
           ),
         ),
@@ -91,11 +88,10 @@ class _PricingCardChildWidgetState extends State<PricingCardChildWidget> {
           updateCallback: () => safeSetState(() {}),
           child: PlanFeatureWidget(
             icon: Icon(
-              Icons.add,
-              color: Colors.transparent,
-              size: 0.0,
+              Icons.check_rounded,
+              color: FlutterFlowTheme.of(context).primary,
+              size: 18.0,
             ),
-            color: Color(0x00000000),
             text: 'Share with 1 person',
           ),
         ),
@@ -104,12 +100,11 @@ class _PricingCardChildWidgetState extends State<PricingCardChildWidget> {
           updateCallback: () => safeSetState(() {}),
           child: PlanFeatureWidget(
             icon: Icon(
-              Icons.add,
-              color: Colors.transparent,
-              size: 0.0,
+              Icons.check_rounded,
+              color: FlutterFlowTheme.of(context).primary,
+              size: 18.0,
             ),
-            color: Color(0x00000000),
-            text: 'Save & manage lists',
+            text: 'Save and manage packing lists',
           ),
         ),
       ].divide(SizedBox(height: 8.0)),

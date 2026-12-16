@@ -45,6 +45,7 @@ List<NativePackingRowStruct>? nativePackingGroupRows(
             name: entry.value.name,
             detail: entry.value.detail,
             packed: entry.value.packed,
-            originalIndex: entry.key),
+            originalIndex: entry.key,
+            sourceItem: entry.value),
   ];
 }

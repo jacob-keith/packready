@@ -635,83 +635,141 @@ class _TemplateEditorWidgetState extends State<TemplateEditorWidget> {
                                               : () async {
                                                   logFirebaseEvent(
                                                       'TEMPLATE_EDITOR_ApplyChecklistModificati');
-                                                  if (((String? value) {
-                                                    return (value ?? '')
-                                                        .trim()
-                                                        .isEmpty;
-                                                  }(_model
-                                                      .modifyChecklistPromptTextController
-                                                      .text))!) {
-                                                    // Show message: Describe how you want to modify this checklist.
+                                                  if (_model.editingItemIndex >=
+                                                      0) {
+                                                    // Finish the pending checklist item
                                                     ScaffoldMessenger.of(
                                                             context)
                                                         .showSnackBar(
                                                       SnackBar(
                                                         content: Text(
-                                                          'Describe how you want to modify this checklist.',
-                                                          style: TextStyle(),
+                                                          'Finish the item with + Add item first.',
+                                                          style: TextStyle(
+                                                            color: FlutterFlowTheme
+                                                                    .of(context)
+                                                                .tertiary,
+                                                          ),
                                                         ),
                                                         duration: Duration(
                                                             milliseconds: 4000),
+                                                        backgroundColor:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .accent2,
                                                       ),
                                                     );
                                                   } else {
-                                                    _model.modifyPromptBusy =
-                                                        true;
-                                                    safeSetState(() {});
-                                                    // Apply AI changes to the checklist
-                                                    _model.nativeModifiedChecklist =
-                                                        await actions
-                                                            .modifyNativeChecklist(
-                                                      context,
-                                                      _model
+                                                    if (_model.itemNameFieldTextController
+                                                                .text !=
+                                                            null &&
+                                                        _model.itemNameFieldTextController
+                                                                .text !=
+                                                            '') {
+                                                      // Finish the pending checklist item
+                                                      ScaffoldMessenger.of(
+                                                              context)
+                                                          .showSnackBar(
+                                                        SnackBar(
+                                                          content: Text(
+                                                            'Finish the item with + Add item first.',
+                                                            style: TextStyle(
+                                                              color: FlutterFlowTheme
+                                                                      .of(context)
+                                                                  .tertiary,
+                                                            ),
+                                                          ),
+                                                          duration: Duration(
+                                                              milliseconds:
+                                                                  4000),
+                                                          backgroundColor:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .accent2,
+                                                        ),
+                                                      );
+                                                    } else {
+                                                      if (((String? value) {
+                                                        return (value ?? '')
+                                                            .trim()
+                                                            .isEmpty;
+                                                      }(_model
                                                           .modifyChecklistPromptTextController
-                                                          .text,
-                                                      _model
-                                                          .nameFieldTextController
-                                                          .text,
-                                                      _model.tItems.toList(),
-                                                    );
-                                                    if (!(_model
-                                                            .nativeModifiedChecklist
-                                                            ?.title ==
-                                                        '')) {
-                                                      safeSetState(() {
-                                                        _model.nameFieldTextController
-                                                                ?.text =
+                                                          .text))!) {
+                                                        // Show message: Describe how you want to modify this checklist.
+                                                        ScaffoldMessenger.of(
+                                                                context)
+                                                            .showSnackBar(
+                                                          SnackBar(
+                                                            content: Text(
+                                                              'Describe how you want to modify this checklist.',
+                                                              style:
+                                                                  TextStyle(),
+                                                            ),
+                                                            duration: Duration(
+                                                                milliseconds:
+                                                                    4000),
+                                                          ),
+                                                        );
+                                                      } else {
+                                                        _model.modifyPromptBusy =
+                                                            true;
+                                                        safeSetState(() {});
+                                                        // Apply AI changes to the checklist
+                                                        _model.nativeModifiedChecklist =
+                                                            await actions
+                                                                .modifyNativeChecklist(
+                                                          context,
+                                                          _model
+                                                              .modifyChecklistPromptTextController
+                                                              .text,
+                                                          _model
+                                                              .nameFieldTextController
+                                                              .text,
+                                                          _model.tItems
+                                                              .toList(),
+                                                        );
+                                                        if (!(_model
+                                                                .nativeModifiedChecklist
+                                                                ?.title ==
+                                                            '')) {
+                                                          safeSetState(() {
+                                                            _model.nameFieldTextController
+                                                                    ?.text =
+                                                                _model
+                                                                    .nativeModifiedChecklist!
+                                                                    .title;
+                                                          });
+                                                          safeSetState(() {
                                                             _model
-                                                                .nativeModifiedChecklist!
-                                                                .title;
-                                                      });
-                                                      safeSetState(() {
-                                                        _model
-                                                            .itemNameFieldTextController
-                                                            ?.clear();
-                                                      });
-                                                      safeSetState(() {
-                                                        _model
-                                                            .itemDetailFieldTextController
-                                                            ?.clear();
-                                                      });
-                                                      _model.tItems = _model
-                                                          .nativeModifiedChecklist!
-                                                          .items
-                                                          .toList()
-                                                          .cast<
-                                                              PackItemStruct>();
-                                                      safeSetState(() {});
-                                                      safeSetState(() {
-                                                        _model
-                                                            .modifyChecklistPromptTextController
-                                                            ?.clear();
-                                                      });
-                                                      _model.modifyPromptOpen =
-                                                          false;
-                                                      safeSetState(() {});
+                                                                .itemNameFieldTextController
+                                                                ?.clear();
+                                                          });
+                                                          safeSetState(() {
+                                                            _model
+                                                                .itemDetailFieldTextController
+                                                                ?.clear();
+                                                          });
+                                                          _model.tItems = _model
+                                                              .nativeModifiedChecklist!
+                                                              .items
+                                                              .toList()
+                                                              .cast<
+                                                                  PackItemStruct>();
+                                                          safeSetState(() {});
+                                                          safeSetState(() {
+                                                            _model
+                                                                .modifyChecklistPromptTextController
+                                                                ?.clear();
+                                                          });
+                                                          _model.modifyPromptOpen =
+                                                              false;
+                                                          safeSetState(() {});
+                                                        }
+                                                        _model.modifyPromptBusy =
+                                                            false;
+                                                        safeSetState(() {});
+                                                      }
                                                     }
-                                                    _model.modifyPromptBusy =
-                                                        false;
-                                                    safeSetState(() {});
                                                   }
 
                                                   safeSetState(() {});
@@ -1307,28 +1365,6 @@ class _TemplateEditorWidgetState extends State<TemplateEditorWidget> {
                                                 DateTime.now()),
                                             firstDate: DateTime(1900),
                                             lastDate: DateTime(2050),
-                                            builder: (context, child) {
-                                              return wrapInMaterialDatePickerTheme(
-                                                context,
-                                                child!,
-                                                headerBackgroundColor:
-                                                    Color(0x00000000),
-                                                headerForegroundColor:
-                                                    Color(0x00000000),
-                                                headerTextStyle: TextStyle(),
-                                                pickerBackgroundColor:
-                                                    Color(0x00000000),
-                                                pickerForegroundColor:
-                                                    Color(0x00000000),
-                                                selectedDateTimeBackgroundColor:
-                                                    Color(0x00000000),
-                                                selectedDateTimeForegroundColor:
-                                                    Color(0x00000000),
-                                                actionButtonForegroundColor:
-                                                    Color(0x00000000),
-                                                iconSize: 24,
-                                              );
-                                            },
                                           );
 
                                           if (_datePicked1Date != null) {
@@ -1458,28 +1494,6 @@ class _TemplateEditorWidgetState extends State<TemplateEditorWidget> {
                                                               .nativeAiSchedule
                                                               .start ??
                                                           DateTime.now())),
-                                              builder: (context, child) {
-                                                return wrapInMaterialTimePickerTheme(
-                                                  context,
-                                                  child!,
-                                                  headerBackgroundColor:
-                                                      Color(0x00000000),
-                                                  headerForegroundColor:
-                                                      Color(0x00000000),
-                                                  headerTextStyle: TextStyle(),
-                                                  pickerBackgroundColor:
-                                                      Color(0x00000000),
-                                                  pickerForegroundColor:
-                                                      Color(0x00000000),
-                                                  selectedDateTimeBackgroundColor:
-                                                      Color(0x00000000),
-                                                  selectedDateTimeForegroundColor:
-                                                      Color(0x00000000),
-                                                  actionButtonForegroundColor:
-                                                      Color(0x00000000),
-                                                  iconSize: 24,
-                                                );
-                                              },
                                             );
                                             if (_datePicked2Time != null) {
                                               safeSetState(() {
@@ -1633,28 +1647,6 @@ class _TemplateEditorWidgetState extends State<TemplateEditorWidget> {
                                                               .nativeAiSchedule
                                                               .end ??
                                                           DateTime.now())),
-                                              builder: (context, child) {
-                                                return wrapInMaterialTimePickerTheme(
-                                                  context,
-                                                  child!,
-                                                  headerBackgroundColor:
-                                                      Color(0x00000000),
-                                                  headerForegroundColor:
-                                                      Color(0x00000000),
-                                                  headerTextStyle: TextStyle(),
-                                                  pickerBackgroundColor:
-                                                      Color(0x00000000),
-                                                  pickerForegroundColor:
-                                                      Color(0x00000000),
-                                                  selectedDateTimeBackgroundColor:
-                                                      Color(0x00000000),
-                                                  selectedDateTimeForegroundColor:
-                                                      Color(0x00000000),
-                                                  actionButtonForegroundColor:
-                                                      Color(0x00000000),
-                                                  iconSize: 24,
-                                                );
-                                              },
                                             );
                                             if (_datePicked3Time != null) {
                                               safeSetState(() {
@@ -1690,15 +1682,41 @@ class _TemplateEditorWidgetState extends State<TemplateEditorWidget> {
                                             if (((DateTime? value) {
                                               return value != null;
                                             }(_model.datePicked3))!) {
-                                              // Update the AI draft schedule
-                                              await actions
-                                                  .syncNativeAiSchedule(
-                                                context,
-                                                'end',
-                                                _model.datePicked3,
-                                                '',
-                                                false,
-                                              );
+                                              if (((DateTime? from,
+                                                      DateTime? until) {
+                                                return from != null &&
+                                                    until != null &&
+                                                    (from.hour != until.hour ||
+                                                        from.minute !=
+                                                            until.minute);
+                                              }(
+                                                  FFAppState()
+                                                      .nativeAiSchedule
+                                                      .start,
+                                                  _model.datePicked3))!) {
+                                                // Update the AI draft schedule
+                                                await actions
+                                                    .syncNativeAiSchedule(
+                                                  context,
+                                                  'end',
+                                                  _model.datePicked3,
+                                                  '',
+                                                  false,
+                                                );
+                                              } else {
+                                                // Choose an end time different from the start. Earlier times end the next day.
+                                                ScaffoldMessenger.of(context)
+                                                    .showSnackBar(
+                                                  SnackBar(
+                                                    content: Text(
+                                                      'Choose an end time different from the start. Earlier times end the next day.',
+                                                      style: TextStyle(),
+                                                    ),
+                                                    duration: Duration(
+                                                        milliseconds: 4000),
+                                                  ),
+                                                );
+                                              }
                                             }
                                           },
                                           child: Container(
@@ -1732,7 +1750,7 @@ class _TemplateEditorWidgetState extends State<TemplateEditorWidget> {
                                                     TextBaseline.alphabetic,
                                                 children: [
                                                   Text(
-                                                    'End ${dateTimeFormat("h:mm a", FFAppState().nativeAiSchedule.end)}',
+                                                    'End ${dateTimeFormat("M/d h:mm a", FFAppState().nativeAiSchedule.end)}',
                                                     style: FlutterFlowTheme.of(
                                                             context)
                                                         .labelMedium
@@ -2334,17 +2352,75 @@ class _TemplateEditorWidgetState extends State<TemplateEditorWidget> {
                                   onTap: () async {
                                     logFirebaseEvent(
                                         'TEMPLATE_EDITOR_Container_7lv58jxx_ON_TA');
-                                    safeSetState(() {
-                                      _model.itemNameFieldTextController?.text =
-                                          editItemItem.name;
-                                    });
-                                    safeSetState(() {
-                                      _model.itemDetailFieldTextController
-                                          ?.text = editItemItem.detail;
-                                    });
-                                    _model
-                                        .removeAtIndexFromTItems(editItemIndex);
-                                    safeSetState(() {});
+                                    if (_model.editingItemIndex >= 0) {
+                                      // Finish the pending checklist item
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Finish the item with + Add item first.',
+                                            style: TextStyle(
+                                              color:
+                                                  FlutterFlowTheme.of(context)
+                                                      .tertiary,
+                                            ),
+                                          ),
+                                          duration:
+                                              Duration(milliseconds: 4000),
+                                          backgroundColor:
+                                              FlutterFlowTheme.of(context)
+                                                  .accent2,
+                                        ),
+                                      );
+                                    } else {
+                                      if (_model.itemNameFieldTextController
+                                                  .text !=
+                                              null &&
+                                          _model.itemNameFieldTextController
+                                                  .text !=
+                                              '') {
+                                        // Finish the pending checklist item
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              'Finish the item with + Add item first.',
+                                              style: TextStyle(
+                                                color:
+                                                    FlutterFlowTheme.of(context)
+                                                        .tertiary,
+                                              ),
+                                            ),
+                                            duration:
+                                                Duration(milliseconds: 4000),
+                                            backgroundColor:
+                                                FlutterFlowTheme.of(context)
+                                                    .accent2,
+                                          ),
+                                        );
+                                      } else {
+                                        safeSetState(() {
+                                          _model.itemNameFieldTextController
+                                              ?.text = editItemItem.name;
+                                        });
+                                        safeSetState(() {
+                                          _model.itemDetailFieldTextController
+                                              ?.text = editItemItem.detail;
+                                        });
+                                        _model.editingItemIndex = editItemIndex;
+                                        safeSetState(() {});
+                                        safeSetState(() {
+                                          _model
+                                              .packingItemCategoryValueController
+                                              ?.value = [
+                                            valueOrDefault<String>(
+                                              editItemItem.category,
+                                              'Misc',
+                                            )
+                                          ];
+                                        });
+                                      }
+                                    }
                                   },
                                   child: Container(
                                     width: double.infinity,
@@ -2462,9 +2538,34 @@ class _TemplateEditorWidgetState extends State<TemplateEditorWidget> {
                                             onPressed: () async {
                                               logFirebaseEvent(
                                                   'TEMPLATE_EDITOR_btn_RemoveItem_ON_TAP');
-                                              _model.removeAtIndexFromTItems(
-                                                  editItemIndex);
-                                              safeSetState(() {});
+                                              if (_model.editingItemIndex >=
+                                                  0) {
+                                                // Finish the pending checklist item
+                                                ScaffoldMessenger.of(context)
+                                                    .showSnackBar(
+                                                  SnackBar(
+                                                    content: Text(
+                                                      'Finish the item with + Add item first.',
+                                                      style: TextStyle(
+                                                        color:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .tertiary,
+                                                      ),
+                                                    ),
+                                                    duration: Duration(
+                                                        milliseconds: 4000),
+                                                    backgroundColor:
+                                                        FlutterFlowTheme.of(
+                                                                context)
+                                                            .accent2,
+                                                  ),
+                                                );
+                                              } else {
+                                                _model.removeAtIndexFromTItems(
+                                                    editItemIndex);
+                                                safeSetState(() {});
+                                              }
                                             },
                                           ),
                                         ],
@@ -2788,15 +2889,33 @@ class _TemplateEditorWidgetState extends State<TemplateEditorWidget> {
                             'TEMPLATE_EDITOR_PAGE_btn_AddItem_ON_TAP');
                         if (_model.itemNameFieldTextController.text != null &&
                             _model.itemNameFieldTextController.text != '') {
-                          _model.addToTItems(PackItemStruct(
-                            name: _model.itemNameFieldTextController.text,
-                            detail: _model.itemDetailFieldTextController.text,
-                            category: valueOrDefault<String>(
-                              _model.packingItemCategoryValue,
-                              'Misc',
-                            ),
-                          ));
-                          safeSetState(() {});
+                          if (_model.editingItemIndex >= 0) {
+                            _model.updateTItemsAtIndex(
+                              _model.editingItemIndex,
+                              (_) => PackItemStruct(
+                                name: _model.itemNameFieldTextController.text,
+                                detail:
+                                    _model.itemDetailFieldTextController.text,
+                                category: valueOrDefault<String>(
+                                  _model.packingItemCategoryValue,
+                                  'Misc',
+                                ),
+                              ),
+                            );
+                            _model.editingItemIndex = -1;
+                            safeSetState(() {});
+                          } else {
+                            _model.addToTItems(PackItemStruct(
+                              name: _model.itemNameFieldTextController.text,
+                              detail: _model.itemDetailFieldTextController.text,
+                              category: valueOrDefault<String>(
+                                _model.packingItemCategoryValue,
+                                'Misc',
+                              ),
+                            ));
+                            safeSetState(() {});
+                          }
+
                           safeSetState(() {
                             _model.itemDetailFieldTextController?.clear();
                             _model.itemNameFieldTextController?.clear();
@@ -2870,6 +2989,14 @@ class _TemplateEditorWidgetState extends State<TemplateEditorWidget> {
                               : () async {
                                   logFirebaseEvent(
                                       'TEMPLATE_EDITOR_SaveAiDraftActivity_ON_T');
+                                  // Update the AI draft schedule
+                                  await actions.syncNativeAiSchedule(
+                                    context,
+                                    'location',
+                                    getCurrentTimestamp,
+                                    _model.aiDraftLocationTextController.text,
+                                    false,
+                                  );
                                   // Save the AI checklist and schedule
                                   await actions.saveAiEditorDraft(
                                     context,
@@ -2944,83 +3071,13 @@ class _TemplateEditorWidgetState extends State<TemplateEditorWidget> {
                             : () async {
                                 logFirebaseEvent(
                                     'TEMPLATE_EDITOR_SaveChecklist_ON_TAP');
-                                if (_model.nameFieldTextController.text !=
-                                        null &&
-                                    _model.nameFieldTextController.text != '') {
-                                  try {
-                                    if (widget!.templateRef != null) {
-                                      await widget!.templateRef!.update({
-                                        ...createChecklistTemplatesRecordData(
-                                          name: _model
-                                              .nameFieldTextController.text,
-                                        ),
-                                        ...mapToFirestore(
-                                          {
-                                            'items':
-                                                getPackItemListFirestoreData(
-                                              _model.tItems,
-                                            ),
-                                            'updatedTime':
-                                                FieldValue.serverTimestamp(),
-                                          },
-                                        ),
-                                      });
-                                    } else {
-                                      await ChecklistTemplatesRecord.createDoc(
-                                              currentUserReference!)
-                                          .set({
-                                        ...createChecklistTemplatesRecordData(
-                                          name: _model
-                                              .nameFieldTextController.text,
-                                          activity: widget!.startActivity,
-                                          starterName: widget!.startStarter,
-                                        ),
-                                        ...mapToFirestore(
-                                          {
-                                            'createdTime':
-                                                FieldValue.serverTimestamp(),
-                                            'updatedTime':
-                                                FieldValue.serverTimestamp(),
-                                            'items':
-                                                getPackItemListFirestoreData(
-                                              _model.tItems,
-                                            ),
-                                          },
-                                        ),
-                                      });
-                                    }
-
-                                    logFirebaseEvent('Created Checklist');
-                                    // Open Home
-                                    if (Navigator.of(context).canPop()) {
-                                      context.pop();
-                                    }
-                                    context
-                                        .pushNamed(MainscreenWidget.routeName);
-                                  } catch (error_9d1re0vx, stackTrace_9d1re0vx) {
-                                    // Show message: Couldn't save your checklist. Please check your connection and try again.
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          'Couldn\'t save your checklist. Please check your connection and try again.',
-                                          style: TextStyle(
-                                            color: FlutterFlowTheme.of(context)
-                                                .primaryText,
-                                          ),
-                                        ),
-                                        duration: Duration(milliseconds: 4000),
-                                        backgroundColor:
-                                            FlutterFlowTheme.of(context)
-                                                .secondary,
-                                      ),
-                                    );
-                                  }
-                                } else {
-                                  // Show message: Name your checklist first.
+                                var _shouldSetState = false;
+                                if (_model.editingItemIndex >= 0) {
+                                  // Finish the pending checklist item
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(
-                                        'Name your checklist first.',
+                                        'Finish the item with + Add item first.',
                                         style: TextStyle(
                                           color: FlutterFlowTheme.of(context)
                                               .tertiary,
@@ -3031,7 +3088,124 @@ class _TemplateEditorWidgetState extends State<TemplateEditorWidget> {
                                           FlutterFlowTheme.of(context).accent2,
                                     ),
                                   );
+                                } else {
+                                  if (_model.itemNameFieldTextController.text !=
+                                          null &&
+                                      _model.itemNameFieldTextController.text !=
+                                          '') {
+                                    // Finish the pending checklist item
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'Finish the item with + Add item first.',
+                                          style: TextStyle(
+                                            color: FlutterFlowTheme.of(context)
+                                                .tertiary,
+                                          ),
+                                        ),
+                                        duration: Duration(milliseconds: 4000),
+                                        backgroundColor:
+                                            FlutterFlowTheme.of(context)
+                                                .accent2,
+                                      ),
+                                    );
+                                  } else {
+                                    if (_model.nameFieldTextController.text !=
+                                            null &&
+                                        _model.nameFieldTextController.text !=
+                                            '') {
+                                      if (widget!.templateRef == null) {
+                                        _model.canCreate =
+                                            await actions.checkDemoAccess(
+                                          context,
+                                          'template',
+                                          '',
+                                        );
+                                        _shouldSetState = true;
+                                        if (!_model.canCreate!) {
+                                          if (_shouldSetState)
+                                            safeSetState(() {});
+                                          return;
+                                        }
+                                      }
+                                      try {
+                                        if (widget!.templateRef != null) {
+                                          await widget!.templateRef!.update({
+                                            ...createChecklistTemplatesRecordData(
+                                              name: _model
+                                                  .nameFieldTextController.text,
+                                            ),
+                                            ...mapToFirestore(
+                                              {
+                                                'items':
+                                                    getPackItemListFirestoreData(
+                                                  _model.tItems,
+                                                ),
+                                                'updatedTime': FieldValue
+                                                    .serverTimestamp(),
+                                              },
+                                            ),
+                                          });
+                                        } else {
+                                          await actions.createDemoTemplate(
+                                            _model.nameFieldTextController.text,
+                                            widget!.startActivity!,
+                                            widget!.startStarter!,
+                                            _model.tItems.toList(),
+                                          );
+                                        }
+
+                                        logFirebaseEvent('Created Checklist');
+                                        // Open Home
+
+                                        context.goNamed(
+                                            MainscreenWidget.routeName);
+                                      } catch (error_502wxs9g, stackTrace_502wxs9g) {
+                                        // Show message: Couldn't save your checklist. Please check your connection and try again.
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              'Couldn\'t save your checklist. Please check your connection and try again.',
+                                              style: TextStyle(
+                                                color:
+                                                    FlutterFlowTheme.of(context)
+                                                        .primaryText,
+                                              ),
+                                            ),
+                                            duration:
+                                                Duration(milliseconds: 4000),
+                                            backgroundColor:
+                                                FlutterFlowTheme.of(context)
+                                                    .secondary,
+                                          ),
+                                        );
+                                      }
+                                    } else {
+                                      // Show message: Name your checklist first.
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Name your checklist first.',
+                                            style: TextStyle(
+                                              color:
+                                                  FlutterFlowTheme.of(context)
+                                                      .tertiary,
+                                            ),
+                                          ),
+                                          duration:
+                                              Duration(milliseconds: 4000),
+                                          backgroundColor:
+                                              FlutterFlowTheme.of(context)
+                                                  .accent2,
+                                        ),
+                                      );
+                                    }
+                                  }
                                 }
+
+                                if (_shouldSetState) safeSetState(() {});
                               },
                         text: 'Save checklist',
                         options: FFButtonOptions(
@@ -3101,10 +3275,8 @@ class _TemplateEditorWidgetState extends State<TemplateEditorWidget> {
                             await widget!.templateRef!.delete();
                             logFirebaseEvent('Checklist Deleted');
                             // Open Home
-                            if (Navigator.of(context).canPop()) {
-                              context.pop();
-                            }
-                            context.pushNamed(MainscreenWidget.routeName);
+
+                            context.goNamed(MainscreenWidget.routeName);
                           }
                         },
                         text: 'Delete checklist',

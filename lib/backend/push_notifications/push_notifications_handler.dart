@@ -125,7 +125,6 @@ class ParameterData {
 final parametersBuilderMap =
     <String, Future<ParameterData> Function(Map<String, dynamic>)>{
   'Signup': ParameterData.none(),
-  'Settings': ParameterData.none(),
   'SubscriptionPlans': ParameterData.none(),
   'ActivityEditor': (data) async => ParameterData(
         allParams: {
@@ -151,11 +150,6 @@ final parametersBuilderMap =
           'startFromAiDraft': getParameter<bool>(data, 'startFromAiDraft'),
         },
       ),
-  'PackReadyAi': (data) async => ParameterData(
-        allParams: {
-          'embedInTabShell': getParameter<bool>(data, 'embedInTabShell'),
-        },
-      ),
   'Connections': (data) async => ParameterData(
         allParams: {
           'embedInTabShell': getParameter<bool>(data, 'embedInTabShell'),
@@ -163,14 +157,6 @@ final parametersBuilderMap =
       ),
   'Templates': ParameterData.none(),
   'MyActivities': ParameterData.none(),
-  'Login': ParameterData.none(),
-  'Profile': (data) async => ParameterData(
-        allParams: {
-          'tabSlideOffset': getParameter<double>(data, 'tabSlideOffset'),
-          'tabHandoff': getParameter<String>(data, 'tabHandoff'),
-        },
-      ),
-  'testpage': ParameterData.none(),
   'PackingList': (data) async => ParameterData(
         allParams: {
           'listRef': getParameter<DocumentReference>(data, 'listRef'),
@@ -193,6 +179,29 @@ final parametersBuilderMap =
           'embedInTabShell': getParameter<bool>(data, 'embedInTabShell'),
         },
       ),
+  'Editpage': ParameterData.none(),
+  'Settings': ParameterData.none(),
+  'PackReadyAiConfirmation': (data) async => ParameterData(
+        allParams: <String, dynamic>{},
+      ),
+  'Calendar': (data) async => ParameterData(
+        allParams: {
+          'embedInTabShell': getParameter<bool>(data, 'embedInTabShell'),
+        },
+      ),
+  'PackReadyAi': (data) async => ParameterData(
+        allParams: {
+          'embedInTabShell': getParameter<bool>(data, 'embedInTabShell'),
+        },
+      ),
+  'Login': ParameterData.none(),
+  'Profile': (data) async => ParameterData(
+        allParams: {
+          'tabSlideOffset': getParameter<double>(data, 'tabSlideOffset'),
+          'tabHandoff': getParameter<String>(data, 'tabHandoff'),
+        },
+      ),
+  'testpage': ParameterData.none(),
   'mainscreen': (data) async => ParameterData(
         allParams: {
           'tabSlideOffset': getParameter<double>(data, 'tabSlideOffset'),
@@ -200,13 +209,30 @@ final parametersBuilderMap =
           'embedHome': getParameter<bool>(data, 'embedHome'),
         },
       ),
-  'PackReadyAiConfirmation': (data) async => ParameterData(
-        allParams: <String, dynamic>{},
-      ),
-  'Editpage': ParameterData.none(),
-  'Calendar': (data) async => ParameterData(
+  'HelpPage': ParameterData.none(),
+  'HelpGettingStarted': ParameterData.none(),
+  'HelpPackingLists': (data) async => ParameterData(
         allParams: {
-          'embedInTabShell': getParameter<bool>(data, 'embedInTabShell'),
+          'articleTitle': getParameter<String>(data, 'articleTitle'),
+          'articleDescription':
+              getParameter<String>(data, 'articleDescription'),
+          'articleContent': getParameter<String>(data, 'articleContent'),
+        },
+      ),
+  'HelpSmartFeatures': (data) async => ParameterData(
+        allParams: {
+          'articleTitle': getParameter<String>(data, 'articleTitle'),
+          'articleDescription':
+              getParameter<String>(data, 'articleDescription'),
+          'articleContent': getParameter<String>(data, 'articleContent'),
+        },
+      ),
+  'HelpPackingHistory': (data) async => ParameterData(
+        allParams: {
+          'articleTitle': getParameter<String>(data, 'articleTitle'),
+          'articleDescription':
+              getParameter<String>(data, 'articleDescription'),
+          'articleContent': getParameter<String>(data, 'articleContent'),
         },
       ),
 };

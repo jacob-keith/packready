@@ -14,8 +14,12 @@ import 'package:flutter/material.dart' hide RepeatMode;
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart' as auth;
 
+import '/custom_code/actions/write_pack_ready_reminder.dart'
+    show reminderReceipts, skippedReminderDeparture;
+
 VoidCallback? _stopReminderWatch;
 
+/// Listens to the signed-in user’s reminders and refreshes membership at expiry.
 Future<void> watchPackReadyReminders(BuildContext context) async {
   final route = ModalRoute.of(context);
   _stopReminderWatch?.call();
@@ -77,6 +81,8 @@ Future<void> watchPackReadyReminders(BuildContext context) async {
         final rows = <PackReadyReminderRowStruct>[];
         DateTime? nextChange;
         for (final trip in records) {
+          if ((!alerts || trip.snapshotData['reminderLeadMinutes'] is int) &&
+              skippedReminderDeparture(trip)) continue;
           final until = alerts ? trip.reminderTime : trip.leaveDate;
           if (until == null || !until.isAfter(now)) continue;
           final reminder = alerts ? null : trip.reminderTime;
@@ -91,6 +97,14 @@ Future<void> watchPackReadyReminders(BuildContext context) async {
 
           final title = trip.tripName.trim();
           final activity = trip.activity.trim();
+          final queued = reminderReceipts(trip.snapshotData);
+          final status = !trip.snapshotData.containsKey('reminderQueuedMs')
+              ? '\nPush unknown'
+              : !queued.contains(until.millisecondsSinceEpoch)
+                  ? '\nSave again to retry push'
+                  : queued.length > 1
+                      ? '\nOlder alerts possible'
+                      : '';
           rows.add(PackReadyReminderRowStruct(
             listRef: trip.reference,
             listPath: trip.reference.path,
@@ -100,7 +114,7 @@ Future<void> watchPackReadyReminders(BuildContext context) async {
             note: trip.reminderNote.trim(),
             date: until.toLocal(),
             detail: alerts
-                ? dateTimeFormat('MMM d · h:mm a', until.toLocal())
+                ? dateTimeFormat('MMM d · h:mm a', until.toLocal()) + status
                 : [
                     if (activity.isNotEmpty) activity,
                     dateTimeFormat('MMMEd', until.toLocal())

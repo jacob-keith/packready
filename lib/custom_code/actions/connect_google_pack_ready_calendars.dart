@@ -102,7 +102,12 @@ class GoogleCalendarAdapter implements CalendarAdapter {
     try {
       if (kIsWeb) {
         final client = GoogleSignInPlatform.instance;
-        if (!_webReady) await prewarm();
+        if (!_webReady) {
+          await prewarm().timeout(const Duration(seconds: 20));
+          throw const FormatException(
+            'Google Calendar is ready. Tap Connect Google Calendar again.',
+          );
+        }
         granted = await client
             .requestScopes(_scopes)
             .timeout(const Duration(minutes: 2));
@@ -116,7 +121,11 @@ class GoogleCalendarAdapter implements CalendarAdapter {
       } else {
         final client = GoogleSignIn(scopes: _scopes);
         final account = await client.signIn();
-        token = (await account?.authentication)?.accessToken;
+        if (account == null) {
+          throw const FormatException(
+              'Google sign-in closed before Calendar access was granted.');
+        }
+        token = (await account.authentication).accessToken;
       }
     } on TimeoutException {
       throw const FormatException(
@@ -127,20 +136,21 @@ class GoogleCalendarAdapter implements CalendarAdapter {
     } catch (failure) {
       final code = _errorCode(failure);
       if (kDebugMode) {
-        debugPrint('Calendar Google OAuth error ($code): $failure');
+        debugPrint('Calendar Google OAuth error: ${failure.runtimeType}');
       }
       throw FormatException(switch (code) {
         'popup_failed_to_open' =>
           'Pop-up blocked. Allow pop-ups for this site, then tap Connect Google Calendar again.',
-        'popup_closed' =>
+        'popup_closed' ||
+        'sign_in_canceled' =>
           'Google sign-in closed before Calendar access was granted.',
         'access_denied' =>
           'Google Calendar permission was denied. Grant read-only Calendar access to connect.',
+        'network_error' =>
+          'Google Calendar could not connect. Check your network and retry.',
         'missing_required_parameter' =>
           'Google sign-in could not start. Reload and try again.',
-        _ => 'Could not authorize Google Calendar'
-            '${code.isNotEmpty && code.length <= 40 ? ' ($code)' : ''}. '
-            'Try reconnecting.',
+        _ => 'Could not authorize Google Calendar. Try reconnecting.',
       });
     }
     if (!granted || token == null || token.isEmpty) {

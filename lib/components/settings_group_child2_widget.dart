@@ -1,4 +1,4 @@
-import '/components/settings_item_widget.dart';
+import '/components/settings_switch_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
@@ -43,39 +43,31 @@ class _SettingsGroupChild2WidgetState extends State<SettingsGroupChild2Widget> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<FFAppState>();
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        wrapWithModel(
-          model: _model.settingsItemModel1,
-          updateCallback: () => safeSetState(() {}),
-          child: SettingsItemWidget(
-            icon: Icon(
-              Icons.thermostat_rounded,
-              color: FlutterFlowTheme.of(context).primary,
-              size: 18.0,
+        Container(
+          child: wrapWithModel(
+            model: _model.settingsSwitchModel,
+            updateCallback: () => safeSetState(() {}),
+            child: SettingsSwitchWidget(
+              active: FFAppState().weatherIntegrationEnabled,
+              icon: Icon(
+                Icons.thermostat_rounded,
+                color: FlutterFlowTheme.of(context).primary,
+                size: 18.0,
+              ),
+              label: 'Weather Integration',
+              isLast: false,
+              onReminderToggle: () async {
+                logFirebaseEvent('SETTINGS_GROUP_CHILD2_SettingsSwitch_CAL');
+                await _model.toggleWeather(context);
+              },
             ),
-            iconColor: FlutterFlowTheme.of(context).primary,
-            label: 'Weather Integration',
-            isLast: false,
-            value: 'On',
-          ),
-        ),
-        wrapWithModel(
-          model: _model.settingsItemModel2,
-          updateCallback: () => safeSetState(() {}),
-          child: SettingsItemWidget(
-            icon: Icon(
-              Icons.auto_awesome_rounded,
-              color: FlutterFlowTheme.of(context).tertiary,
-              size: 18.0,
-            ),
-            iconColor: FlutterFlowTheme.of(context).tertiary,
-            label: 'AI Suggestions',
-            isLast: true,
-            value: 'pro',
           ),
         ),
       ],

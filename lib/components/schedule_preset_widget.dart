@@ -307,29 +307,24 @@ class _SchedulePresetWidgetState extends State<SchedulePresetWidget> {
             // Choose a date
             final _datePicked1Date = await showDatePicker(
               context: context,
-              initialDate: functions.scheduleSelectedDate(
-                  widget!.selectedDate, getCurrentTimestamp),
+              initialDate: (functions.scheduleSelectedDate(
+                          widget!.selectedDate, getCurrentTimestamp) <
+                      functions.scheduleEarliestDate(
+                          widget!.allowEarlierDates,
+                          functions.scheduleSelectedDate(
+                              widget!.selectedDate, getCurrentTimestamp))
+                  ? functions.scheduleEarliestDate(
+                      widget!.allowEarlierDates,
+                      functions.scheduleSelectedDate(
+                          widget!.selectedDate, getCurrentTimestamp))
+                  : functions.scheduleSelectedDate(
+                      widget!.selectedDate, getCurrentTimestamp)),
               firstDate: (functions.scheduleEarliestDate(
                       widget!.allowEarlierDates,
                       functions.scheduleSelectedDate(
                           widget!.selectedDate, getCurrentTimestamp)) ??
                   DateTime(1900)),
               lastDate: DateTime(2050),
-              builder: (context, child) {
-                return wrapInMaterialDatePickerTheme(
-                  context,
-                  child!,
-                  headerBackgroundColor: Color(0x00000000),
-                  headerForegroundColor: Color(0x00000000),
-                  headerTextStyle: TextStyle(),
-                  pickerBackgroundColor: Color(0x00000000),
-                  pickerForegroundColor: Color(0x00000000),
-                  selectedDateTimeBackgroundColor: Color(0x00000000),
-                  selectedDateTimeForegroundColor: Color(0x00000000),
-                  actionButtonForegroundColor: Color(0x00000000),
-                  iconSize: 24,
-                );
-              },
             );
 
             if (_datePicked1Date != null) {
@@ -342,8 +337,18 @@ class _SchedulePresetWidgetState extends State<SchedulePresetWidget> {
               });
             } else if (_model.datePicked1 != null) {
               safeSetState(() {
-                _model.datePicked1 = functions.scheduleSelectedDate(
-                    widget!.selectedDate, getCurrentTimestamp);
+                _model.datePicked1 = (functions.scheduleSelectedDate(
+                            widget!.selectedDate, getCurrentTimestamp) <
+                        functions.scheduleEarliestDate(
+                            widget!.allowEarlierDates,
+                            functions.scheduleSelectedDate(
+                                widget!.selectedDate, getCurrentTimestamp))
+                    ? functions.scheduleEarliestDate(
+                        widget!.allowEarlierDates,
+                        functions.scheduleSelectedDate(
+                            widget!.selectedDate, getCurrentTimestamp))
+                    : functions.scheduleSelectedDate(
+                        widget!.selectedDate, getCurrentTimestamp));
               });
             }
             if (_model.datePicked1 != null) {
@@ -874,21 +879,6 @@ class _SchedulePresetWidgetState extends State<SchedulePresetWidget> {
               initialTime: TimeOfDay.fromDateTime(
                   functions.scheduleSelectedDate(
                       widget!.selectedDate, getCurrentTimestamp)),
-              builder: (context, child) {
-                return wrapInMaterialTimePickerTheme(
-                  context,
-                  child!,
-                  headerBackgroundColor: Color(0x00000000),
-                  headerForegroundColor: Color(0x00000000),
-                  headerTextStyle: TextStyle(),
-                  pickerBackgroundColor: Color(0x00000000),
-                  pickerForegroundColor: Color(0x00000000),
-                  selectedDateTimeBackgroundColor: Color(0x00000000),
-                  selectedDateTimeForegroundColor: Color(0x00000000),
-                  actionButtonForegroundColor: Color(0x00000000),
-                  iconSize: 24,
-                );
-              },
             );
             if (_datePicked2Time != null) {
               safeSetState(() {
@@ -916,13 +906,34 @@ class _SchedulePresetWidgetState extends State<SchedulePresetWidget> {
               });
             }
             if (_model.datePicked2 != null) {
-              // Return selected date and time
-              await widget.onScheduleChanged?.call(
-                functions.scheduleCombineDateAndTime(
-                    functions.scheduleSelectedDate(
-                        widget!.selectedDate, getCurrentTimestamp),
-                    _model.datePicked2!),
-              );
+              if (((bool? historical, DateTime? scheduled) {
+                return historical == true ||
+                    (scheduled != null && scheduled.isAfter(DateTime.now()));
+              }(
+                  widget!.allowEarlierDates,
+                  functions.scheduleCombineDateAndTime(
+                      functions.scheduleSelectedDate(
+                          widget!.selectedDate, getCurrentTimestamp),
+                      _model.datePicked2!)))!) {
+                // Return selected date and time
+                await widget.onScheduleChanged?.call(
+                  functions.scheduleCombineDateAndTime(
+                      functions.scheduleSelectedDate(
+                          widget!.selectedDate, getCurrentTimestamp),
+                      _model.datePicked2!),
+                );
+              } else {
+                // Choose a future time or select a later date first.
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      'Choose a future time or select a later date first.',
+                      style: TextStyle(),
+                    ),
+                    duration: Duration(milliseconds: 4000),
+                  ),
+                );
+              }
             }
           },
           child: Container(

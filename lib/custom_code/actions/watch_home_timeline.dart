@@ -12,6 +12,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 import 'dart:async';
+import '/custom_code/actions/open_pack_ready_tab.dart' show rememberAiOrigin;
 import 'package:firebase_auth/firebase_auth.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/custom_code/actions/load_home_forecast.dart';
@@ -29,7 +30,6 @@ import '/custom_code/widgets/calendar_event_list.dart'
 
 VoidCallback? _stopHomeTimeline;
 DocumentReference? _homeOwner;
-int _selectedHomeTripIndex = -1;
 
 Future<void> watchHomeTimeline(BuildContext context, bool active) async {
   if (!active) return;
@@ -38,6 +38,17 @@ Future<void> watchHomeTimeline(BuildContext context, bool active) async {
   _stopHomeTimeline?.call();
 
   final state = FFAppState();
+  var lastTab = state.packReadyShellActiveTab;
+  void onTabChanged() {
+    final next = state.packReadyShellActiveTab;
+    if (next == lastTab) return;
+    if (next == 'AI' && context.mounted && _homeOwner == currentUserReference) {
+      rememberAiOrigin(lastTab);
+    }
+    lastTab = next;
+  }
+
+  state.addListener(onTabChanged);
   StreamSubscription<User?>? auth;
   StreamSubscription<QuerySnapshot>? subscription;
   List<PackingListsRecord>? records;
@@ -45,7 +56,7 @@ Future<void> watchHomeTimeline(BuildContext context, bool active) async {
 
   void publishStatus(String status) {
     if (stopped || !context.mounted) return;
-    _selectedHomeTripIndex = -1;
+    state.homeSelectedTripIndex = -1;
     state.update(() {
       state.homeTimelineStatus = status;
       state.homeTimelineTrips = [];
@@ -61,7 +72,7 @@ Future<void> watchHomeTimeline(BuildContext context, bool active) async {
     if (stopped || !context.mounted || lists == null) return;
     final entries = packReadyTimelineEntries(lists);
     final previous = state.homeTimelineTrips;
-    final selected = _selectedHomeTripIndex;
+    final selected = state.homeSelectedTripIndex;
     final retained = selected >= 0 && selected < previous.length
         ? previous[selected].id
         : null;
@@ -117,7 +128,6 @@ Future<void> watchHomeTimeline(BuildContext context, bool active) async {
           localDays.contains(day),
         ),
     ];
-    final old = {for (final trip in previous) trip.id: trip};
     final rows = <HomeTimelineTripStruct>[];
     for (var i = 0; i < entries.length; i++) {
       final entry = entries[i];
@@ -127,7 +137,6 @@ Future<void> watchHomeTimeline(BuildContext context, bool active) async {
       rows.add(
         _homeTrip(
           entry,
-          old: old[entry.id],
           newDay: i > 0 && !_sameHomeDay(entry.date, entries[i - 1].date),
           hasNext: i + 1 < entries.length,
           dayIndex: day - firstDay,
@@ -138,7 +147,7 @@ Future<void> watchHomeTimeline(BuildContext context, bool active) async {
         ),
       );
     }
-    _selectedHomeTripIndex = selection;
+    state.homeSelectedTripIndex = selection;
     state.update(() {
       state.homeTimelineStatus = 'ready';
       state.homeTimelineTrips = rows;
@@ -147,7 +156,8 @@ Future<void> watchHomeTimeline(BuildContext context, bool active) async {
       if (selection >= 0 &&
           (previous.isEmpty ||
               selection != selected ||
-              entries[selection].id != retained)) {
+              entries[selection].id != retained ||
+              previous[selected].dayIndex != rows[selection].dayIndex)) {
         state.homeInitialTripIndex = selection;
         state.homeCarouselAnchor =
             '${DateTime.now().microsecondsSinceEpoch}:$selection:${entries[selection].id}';
@@ -191,6 +201,7 @@ Future<void> watchHomeTimeline(BuildContext context, bool active) async {
 
   void stop() {
     stopped = true;
+    state.removeListener(onTabChanged);
     calendarActivityTitles.removeListener(publishTrips);
     subscription?.cancel();
     auth?.cancel();
@@ -245,7 +256,6 @@ HomeTimelineDayStruct _homeDayRow(
 
 HomeTimelineTripStruct _homeTrip(
   PackReadyTimelineEntry entry, {
-  required HomeTimelineTripStruct? old,
   required bool newDay,
   required bool hasNext,
   required bool divider,
@@ -264,19 +274,16 @@ HomeTimelineTripStruct _homeTrip(
               date.minute == 0 &&
               date.second == 0 &&
               date.millisecond == 0));
-  final place = (entry.location ??
-              record.snapshotData['location'] ??
-              record.snapshotData['destination'])
-          ?.toString() ??
-      '';
+  final place = [
+    entry.location,
+    record.snapshotData['location'],
+    record.snapshotData['destination'],
+  ].map((value) => value?.toString().trim() ?? '').firstWhere(
+        (value) => value.isNotEmpty,
+        orElse: () => '',
+      );
   final packed = record.items.where((item) => item.packed).length;
   final total = record.items.length;
-  final previousForecast = old?.hasForecast() == true &&
-          old?.date == date &&
-          old?.destination == place &&
-          old?.allDay == allDay
-      ? old?.forecast
-      : null;
   return HomeTimelineTripStruct(
     id: entry.id,
     listRef: record.reference,
@@ -300,7 +307,14 @@ HomeTimelineTripStruct _homeTrip(
     status: packReadyPackingStatusForLists([record])?.name ?? 'event',
     progressLabel: '$packed of $total packed',
     progress: total == 0 ? 0.0 : packed / total,
-    forecast: previousForecast,
+    forecast: FFAppState().weatherIntegrationEnabled
+        ? homeForecastFromResult(PackReadyWeatherService.peek(
+            date: date,
+            allDay: allDay,
+            destination: place,
+            homeCity: currentUserDocument?.homeCity,
+          ))
+        : null,
     items: [
       for (var i = 0; i < total; i++)
         HomeTimelineItemStruct(
@@ -309,6 +323,7 @@ HomeTimelineTripStruct _homeTrip(
           name: record.items[i].name,
           detail: record.items[i].detail,
           packed: record.items[i].packed,
+          sourceItem: record.items[i],
         ),
     ],
   );
@@ -322,16 +337,16 @@ Future<void> selectHomeTimelineIndex(int index, [BuildContext? context]) async {
       owner != currentUserReference ||
       index < 0 ||
       index >= rows.length) return;
-  if (_selectedHomeTripIndex != index) {
-    _selectedHomeTripIndex = index;
+  if (state.homeSelectedTripIndex != index) {
+    state.homeSelectedTripIndex = index;
     final dayIndex = rows[index].dayIndex;
     if (context != null) unawaited(revealHomeWeek(context, dayIndex, true));
   }
+  if (!state.weatherIntegrationEnabled) return;
   final city = currentUserDocument?.homeCity ?? '';
   await Future.wait([
     for (var i = index - 1; i <= index + 1; i++)
-      if (i >= 0 && i < rows.length && !rows[i].hasForecast())
-        _loadTripWeather(owner, rows[i], city),
+      if (i >= 0 && i < rows.length) _loadTripWeather(owner, rows[i], city),
   ]);
 }
 
@@ -342,24 +357,32 @@ Future<void> _loadTripWeather(
 ) async {
   final date = trip.date;
   if (date == null) return;
+  if (trip.hasForecast() &&
+      homeForecastFromResult(PackReadyWeatherService.peek(
+            date: date,
+            allDay: trip.allDay,
+            destination: trip.destination,
+            homeCity: homeCity,
+          )) ==
+          trip.forecast) return;
   final forecast = await loadHomeForecast(
     date,
     trip.allDay,
     trip.destination,
     homeCity,
   );
-  if (forecast.temperature.isEmpty ||
+  if (!FFAppState().weatherIntegrationEnabled ||
       owner != _homeOwner ||
       owner != currentUserReference) return;
   final state = FFAppState();
-  final current = state.homeTimelineTrips.indexWhere(
-    (row) =>
-        row.id == trip.id &&
-        row.date == date &&
-        row.allDay == trip.allDay &&
-        row.destination == trip.destination,
-  );
-  if (current >= 0 && !state.homeTimelineTrips[current].hasForecast()) {
-    state.update(() => state.homeTimelineTrips[current].forecast = forecast);
+  if (!state.homeTimelineTrips.any((row) => identical(row, trip))) return;
+  final currentCity = currentUserDocument?.homeCity ?? '';
+  if (currentCity != homeCity) {
+    await _loadTripWeather(owner, trip, currentCity);
+    return;
   }
+  state.update(() {
+    trip.weatherUnavailable = forecast.temperature.isEmpty;
+    trip.forecast = trip.weatherUnavailable ? null : forecast;
+  });
 }

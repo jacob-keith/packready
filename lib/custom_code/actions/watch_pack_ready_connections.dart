@@ -130,6 +130,13 @@ class PackReadyConnectionsStore {
       prefs?.getStringList(_demoKey('sent_${friend.name}')) ?? const [];
 
   Future<void> addDemo(PackReadyDemoShare share) async {
+    if (share.kind == 'template') {
+      final prefs = await demoPrefs;
+      if (demoAdded(prefs, share)) return;
+      await _entitlement('template', share.snapshot);
+      await prefs.setBool(_demoKey(share.id), true);
+      return;
+    }
     final prefs = await demoPrefs;
     if (demoAdded(prefs, share)) return;
     final copy = _copyRef(share.kind, share.id);
@@ -146,6 +153,7 @@ class PackReadyConnectionsStore {
   Future<void> sendDemo(
       PackReadyDemoFriend friend, String kind, String title) async {
     final prefs = await demoPrefs;
+    await _entitlement('demoShare', {'recipient': 'demo:${friend.name}'});
     if (!await prefs.setStringList(_demoKey('sent_${friend.name}'), [
       '$title · $kind',
       ...demoSent(prefs, friend),
@@ -310,44 +318,50 @@ class PackReadyConnectionsStore {
 
   Future<void> send(PackReadyConnectionDoc edge, String kind,
           Map<String, dynamic> snapshot) =>
-      shares.doc().set({
-        'senderId': uid,
-        'recipientId': peerId(edge),
-        'connectionId': edge.id,
-        'kind': kind,
-        'snapshot': snapshot,
-        'added': false,
-        'createdAt': FieldValue.serverTimestamp(),
-      });
+      _entitlement(
+          'share', {'edge': edge.id, 'kind': kind, 'snapshot': snapshot});
 
-  Future<void> add(DocumentReference<Map<String, dynamic>> share) =>
-      db.runTransaction((tx) async {
-        final data = (await tx.get(share)).data();
-        if (data == null || data['recipientId'] != uid) {
-          throw const FormatException('This share is no longer available.');
-        }
-        if (data['added'] == true) return;
-        final snapshot = Map<String, dynamic>.from(data['snapshot'] as Map);
-        final items = snapshot['items'] as List;
-        if (items.any(
-          (item) =>
-              item is! Map ||
-              item['name'] is! String ||
-              item['detail'] is! String ||
-              item['category'] is! String ||
-              item['packed'] != false,
-        )) {
-          throw const FormatException(
-            'This share contains unsupported checklist items.',
-          );
-        }
-        final kind = data['kind'] as String;
-        tx.set(_copyRef(kind, share.id), _copyData(kind, snapshot));
-        tx.update(share, {
-          'added': true,
-          'addedAt': FieldValue.serverTimestamp(),
-        });
+  Future<void> _entitlement(
+      String operation, Map<String, dynamic> payload) async {
+    await FirebaseFunctions.instance
+        .httpsCallable('demoEntitlements')
+        .call({'operation': operation, 'payload': payload});
+  }
+
+  Future<void> add(DocumentReference<Map<String, dynamic>> share) async {
+    final entry = (await share.get()).data();
+    if (entry?['kind'] == 'template') {
+      await _entitlement('importTemplate', {'id': share.id});
+      return;
+    }
+    await db.runTransaction((tx) async {
+      final data = (await tx.get(share)).data();
+      if (data == null || data['recipientId'] != uid) {
+        throw const FormatException('This share is no longer available.');
+      }
+      if (data['added'] == true) return;
+      final snapshot = Map<String, dynamic>.from(data['snapshot'] as Map);
+      final items = snapshot['items'] as List;
+      if (items.any(
+        (item) =>
+            item is! Map ||
+            item['name'] is! String ||
+            item['detail'] is! String ||
+            item['category'] is! String ||
+            item['packed'] != false,
+      )) {
+        throw const FormatException(
+          'This share contains unsupported checklist items.',
+        );
+      }
+      final kind = data['kind'] as String;
+      tx.set(_copyRef(kind, share.id), _copyData(kind, snapshot));
+      tx.update(share, {
+        'added': true,
+        'addedAt': FieldValue.serverTimestamp(),
       });
+    });
+  }
 
   DocumentReference<Map<String, dynamic>> _copyRef(String kind, String id) =>
       profile
@@ -380,6 +394,8 @@ Future<String> ensurePackReadyConnectionTag(String uid, String displayName) =>
     PackReadyConnectionsStore(uid).ensureTag(displayName);
 
 String packReadyConnectionError(Object error) {
+  if (error is FirebaseFunctionsException && error.message != null)
+    return error.message!;
   if (error is FormatException) return error.message;
   if (error is FirebaseException && error.code == 'permission-denied') {
     return 'Connections data is unavailable.';

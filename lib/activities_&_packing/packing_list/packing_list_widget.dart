@@ -51,10 +51,31 @@ class _PackingListWidgetState extends State<PackingListWidget> {
     SchedulerBinding.instance.addPostFrameCallback((_) async {
       logFirebaseEvent('PACKING_LIST_PackingList_ON_INIT_STATE');
       // Start tracking this packing visit
-      await actions.beginPackingVisit(
+      _model.packingListUnavailable = await actions.beginPackingVisit(
         context,
         widget!.listRef,
       );
+      if (_model.packingListUnavailable!) {
+        await showDialog(
+          context: context,
+          builder: (alertDialogContext) {
+            return AlertDialog(
+              title: Text('List unavailable'),
+              content: Text(
+                  'This list may have been deleted or belong to another account.'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(alertDialogContext),
+                  child: Text('Go home'),
+                ),
+              ],
+            );
+          },
+        );
+        // Open Home
+
+        context.goNamed(MainscreenWidget.routeName);
+      }
     });
 
     _model.clothesPackingGroupExpandableController =
@@ -405,6 +426,7 @@ class _PackingListWidgetState extends State<PackingListWidget> {
                                                       clothesRowItem
                                                           .originalIndex,
                                                       !clothesRowItem.packed,
+                                                      clothesRowItem.sourceItem,
                                                     );
                                                   },
                                                   child: Container(
@@ -673,6 +695,8 @@ class _PackingListWidgetState extends State<PackingListWidget> {
                                                       toiletryRowItem
                                                           .originalIndex,
                                                       !toiletryRowItem.packed,
+                                                      toiletryRowItem
+                                                          .sourceItem,
                                                     );
                                                   },
                                                   child: Container(
@@ -942,6 +966,8 @@ class _PackingListWidgetState extends State<PackingListWidget> {
                                                           .originalIndex,
                                                       !electronicsRowItem
                                                           .packed,
+                                                      electronicsRowItem
+                                                          .sourceItem,
                                                     );
                                                   },
                                                   child: Container(
@@ -1208,6 +1234,7 @@ class _PackingListWidgetState extends State<PackingListWidget> {
                                                       widget!.listRef,
                                                       miscRowItem.originalIndex,
                                                       !miscRowItem.packed,
+                                                      miscRowItem.sourceItem,
                                                     );
                                                   },
                                                   child: Container(
@@ -1418,6 +1445,7 @@ class _PackingListWidgetState extends State<PackingListWidget> {
                                       widget!.listRef,
                                       listItemIndex,
                                       !listItemItem.packed,
+                                      listItemItem,
                                     );
                                   },
                                   child: Container(
@@ -1554,19 +1582,26 @@ class _PackingListWidgetState extends State<PackingListWidget> {
                     FFButtonWidget(
                       onPressed: () async {
                         logFirebaseEvent('PACKING_LIST_PAGE_btn_Done_ON_TAP');
-                        if (packingListPackingListsRecord.items.length ==
+                        if (((packingListPackingListsRecord.items.length ?? 0) >
+                                0 &&
                             packingListPackingListsRecord.items
-                                .where((e) =>
-                                    packingListPackingListsRecord.completed)
-                                .toList()
-                                .length) {
-                          logFirebaseEvent('Completed List');
+                                    .where((e) => e.packed)
+                                    .toList()
+                                    .length ==
+                                packingListPackingListsRecord.items.length)!) {
+                          logFirebaseEvent('completed_list');
                         }
                         // Open Home
 
                         context.goNamed(MainscreenWidget.routeName);
                       },
-                      text: packingListPackingListsRecord.completed
+                      text: ((packingListPackingListsRecord.items.length ?? 0) >
+                                  0 &&
+                              packingListPackingListsRecord.items
+                                      .where((e) => e.packed)
+                                      .toList()
+                                      .length ==
+                                  packingListPackingListsRecord.items.length)!
                           ? 'All packed! Back to home'
                           : 'Done',
                       options: FFButtonOptions(
@@ -1614,7 +1649,7 @@ class _PackingListWidgetState extends State<PackingListWidget> {
                                 return AlertDialog(
                                   title: Text('Delete this list?'),
                                   content: Text(
-                                      'This permanently removes the trip and its checklist.'),
+                                      'This permanently removes the trip and its checklist. Previously queued alerts may still arrive.'),
                                   actions: [
                                     TextButton(
                                       onPressed: () => Navigator.pop(

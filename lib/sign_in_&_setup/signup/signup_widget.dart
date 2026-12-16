@@ -137,7 +137,7 @@ class _SignupWidgetState extends State<SignupWidget> {
                               ),
                         ),
                         Text(
-                          'Join PackReady and make planning trips easier.',
+                          'Join Stow and make planning trips easier.',
                           style: FlutterFlowTheme.of(context)
                               .bodyMedium
                               .override(
@@ -550,35 +550,62 @@ class _SignupWidgetState extends State<SignupWidget> {
                                     email: _model.txtEmailTextController.text,
                                   ));
 
-                              await showDialog(
-                                context: context,
-                                builder: (alertDialogContext) {
-                                  return AlertDialog(
-                                    title: Text('Verification Required'),
-                                    content: Text(
-                                        'an email has been sent to the email specified please sign out and log in with the new account once verified'),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () =>
-                                            Navigator.pop(alertDialogContext),
-                                        child: Text('logout'),
-                                      ),
-                                    ],
-                                  );
-                                },
-                              );
+                              try {
+                                await currentUserReference!
+                                    .update(createUsersRecordData(
+                                  profileCompleted: false,
+                                ));
+                                await authManager.sendEmailVerification();
+                                GoRouter.of(context).prepareAuthEvent();
+                                await authManager.signOut();
+                                GoRouter.of(context).clearRedirectLocation();
 
-                              await currentUserReference!
-                                  .update(createUsersRecordData(
-                                profileCompleted: false,
-                              ));
-                              await authManager.sendEmailVerification();
-                              GoRouter.of(context).prepareAuthEvent();
-                              await authManager.signOut();
-                              GoRouter.of(context).clearRedirectLocation();
+                                await showDialog(
+                                  context: context,
+                                  builder: (alertDialogContext) {
+                                    return AlertDialog(
+                                      title: Text('Check your email'),
+                                      content: Text(
+                                          'Verification email sent. Open the link before logging in.'),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () =>
+                                              Navigator.pop(alertDialogContext),
+                                          child: Text('OK'),
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                );
 
-                              context.goNamedAuth(
-                                  LoginWidget.routeName, context.mounted);
+                                context.goNamedAuth(
+                                    LoginWidget.routeName, context.mounted);
+                              } catch (error_q3txo3a1, stackTrace_q3txo3a1) {
+                                GoRouter.of(context).prepareAuthEvent();
+                                await authManager.signOut();
+                                GoRouter.of(context).clearRedirectLocation();
+
+                                await showDialog(
+                                  context: context,
+                                  builder: (alertDialogContext) {
+                                    return AlertDialog(
+                                      title: Text('Account created'),
+                                      content: Text(
+                                          'Setup or verification email failed. Log in again to request a new link.'),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () =>
+                                              Navigator.pop(alertDialogContext),
+                                          child: Text('OK'),
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                );
+
+                                context.goNamedAuth(
+                                    LoginWidget.routeName, context.mounted);
+                              }
                             },
                             text: 'Sign Up\n',
                             options: FFButtonOptions(
@@ -670,50 +697,10 @@ class _SignupWidgetState extends State<SignupWidget> {
                               ),
                             ].divide(SizedBox(width: 16.0)),
                           ),
-                          InkWell(
-                            splashColor: Colors.transparent,
-                            focusColor: Colors.transparent,
-                            hoverColor: Colors.transparent,
-                            highlightColor: Colors.transparent,
-                            onTap: () async {
-                              logFirebaseEvent(
-                                  'SIGNUP_PAGE_Container_slx7h4k9_ON_TAP');
-                              GoRouter.of(context).prepareAuthEvent();
-                              final user =
-                                  await authManager.signInWithGoogle(context);
-                              if (user == null) {
-                                return;
-                              }
-                              await authManager.sendEmailVerification();
-                              await showDialog(
-                                context: context,
-                                builder: (alertDialogContext) {
-                                  return AlertDialog(
-                                    title: Text('Verification Email Required'),
-                                    content: Text(
-                                        'A confirmation email has been sent to the email supplied please logout and back in again'),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () =>
-                                            Navigator.pop(alertDialogContext),
-                                        child: Text('Log out'),
-                                      ),
-                                    ],
-                                  );
-                                },
-                              );
-                              GoRouter.of(context).prepareAuthEvent();
-                              await authManager.signOut();
-                              GoRouter.of(context).clearRedirectLocation();
-
-                              context.goNamedAuth(
-                                  LoginWidget.routeName, context.mounted);
-                            },
-                            child: wrapWithModel(
-                              model: _model.googleSigninButtonModel,
-                              updateCallback: () => safeSetState(() {}),
-                              child: GoogleSigninButtonWidget(),
-                            ),
+                          wrapWithModel(
+                            model: _model.googleSigninButtonModel,
+                            updateCallback: () => safeSetState(() {}),
+                            child: GoogleSigninButtonWidget(),
                           ),
                           Row(
                             mainAxisSize: MainAxisSize.max,

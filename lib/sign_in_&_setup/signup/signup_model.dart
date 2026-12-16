@@ -21,6 +21,17 @@ class SignupModel extends FlutterFlowModel<SignupWidget> {
   FocusNode? txtEmailFocusNode;
   TextEditingController? txtEmailTextController;
   String? Function(BuildContext, String?)? txtEmailTextControllerValidator;
+  String? _txtEmailTextControllerValidator(BuildContext context, String? val) {
+    if (val == null || val.isEmpty) {
+      return 'Email is required';
+    }
+
+    if (!RegExp(kTextValidatorEmailRegex).hasMatch(val)) {
+      return 'Enter a valid email address.';
+    }
+    return null;
+  }
+
   // State field(s) for txt_password widget.
   FocusNode? txtPasswordFocusNode;
   TextEditingController? txtPasswordTextController;
@@ -31,8 +42,8 @@ class SignupModel extends FlutterFlowModel<SignupWidget> {
       return 'Password is required';
     }
 
-    if (val.length < 7) {
-      return 'Password must be at least 7 character long.';
+    if (val.length < 8) {
+      return 'Password must be at least 8 characters long.';
     }
 
     if (!RegExp('^(?=.*\\d)(?=.*[\\W_]).{8,}\$').hasMatch(val)) {
@@ -63,6 +74,7 @@ class SignupModel extends FlutterFlowModel<SignupWidget> {
 
   @override
   void initState(BuildContext context) {
+    txtEmailTextControllerValidator = _txtEmailTextControllerValidator;
     txtPasswordTextControllerValidator = _txtPasswordTextControllerValidator;
     txtConfirmpasswordTextControllerValidator =
         _txtConfirmpasswordTextControllerValidator;

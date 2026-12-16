@@ -28,17 +28,13 @@ class SubscriptionPlanLabel extends StatefulWidget {
 }
 
 class _SubscriptionPlanLabelState extends State<SubscriptionPlanLabel> {
-  Stream<QuerySnapshot<Map<String, dynamic>>>? plans;
+  Stream<DocumentSnapshot<Map<String, dynamic>>>? plans;
 
   void bindPlan() {
     final uid = widget.uid;
     plans = uid == null || uid.isEmpty
         ? null
-        : FirebaseFirestore.instance
-            .collection('subscriptions')
-            .where('uid', isEqualTo: uid)
-            .limit(1)
-            .snapshots();
+        : FirebaseFirestore.instance.collection('users').doc(uid).snapshots();
   }
 
   @override
@@ -55,16 +51,15 @@ class _SubscriptionPlanLabelState extends State<SubscriptionPlanLabel> {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
       key: ValueKey(widget.uid),
       stream: plans,
       builder: (context, snapshot) {
         var label = plans == null || snapshot.hasError ? 'Unavailable' : '…';
         if (!snapshot.hasError && snapshot.hasData) {
-          final docs = snapshot.data!.docs;
-          final data = docs.isEmpty ? null : docs.first.data();
-          final until = data?['premiumUntil'];
-          label = functions.effectivePlan(data?['billingPlan'] as String?,
+          final data = snapshot.data!.data();
+          final until = data?['subscriptionExpiresAt'];
+          label = functions.effectivePlan(data?['subscriptionPlan'] as String?,
               until is Timestamp ? until.toDate() : null, DateTime.now());
         }
         final theme = FlutterFlowTheme.of(context);

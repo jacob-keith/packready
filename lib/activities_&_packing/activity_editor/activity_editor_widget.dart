@@ -826,7 +826,7 @@ class _ActivityEditorWidgetState extends State<ActivityEditorWidget> {
                                                         TextBaseline.alphabetic,
                                                     children: [
                                                       Text(
-                                                        'Recurring',
+                                                        'Recurring tag',
                                                         style:
                                                             FlutterFlowTheme.of(
                                                                     context)

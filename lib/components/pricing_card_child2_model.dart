@@ -21,6 +21,8 @@ class PricingCardChild2Model extends FlutterFlowModel<PricingCardChild2Widget> {
   late PlanFeatureModel planFeatureModel4;
   // Model for PlanFeature.
   late PlanFeatureModel planFeatureModel5;
+  // Model for PlanFeature.
+  late PlanFeatureModel planFeatureModel6;
 
   @override
   void initState(BuildContext context) {
@@ -29,6 +31,7 @@ class PricingCardChild2Model extends FlutterFlowModel<PricingCardChild2Widget> {
     planFeatureModel3 = createModel(context, () => PlanFeatureModel());
     planFeatureModel4 = createModel(context, () => PlanFeatureModel());
     planFeatureModel5 = createModel(context, () => PlanFeatureModel());
+    planFeatureModel6 = createModel(context, () => PlanFeatureModel());
   }
 
   @override
@@ -38,5 +41,6 @@ class PricingCardChild2Model extends FlutterFlowModel<PricingCardChild2Widget> {
     planFeatureModel3.dispose();
     planFeatureModel4.dispose();
     planFeatureModel5.dispose();
+    planFeatureModel6.dispose();
   }
 }

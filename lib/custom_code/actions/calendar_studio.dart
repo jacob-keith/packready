@@ -18,7 +18,7 @@ import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:flutter/foundation.dart' show kDebugMode;
 
 import '/auth/firebase_auth/auth_util.dart';
-import '/backend/push_notifications/push_notifications_util.dart';
+import '/custom_code/actions/write_pack_ready_reminder.dart';
 import '/custom_code/actions/connect_google_pack_ready_calendars.dart'
     show GoogleCalendarAdapter;
 import '/custom_code/actions/generate_ai_editor_draft.dart'
@@ -546,22 +546,33 @@ List<int> _recordWeekdays(PackingListsRecord record) {
   ];
 }
 
-Set<String> _recordExcludedDates(PackingListsRecord record) {
-  final raw = record.snapshotData['calendarExcludedDates'];
-  if (raw is! List) return const {};
-  return {
-    for (final value in raw)
-      if (value is String && value.length == 10) value,
-  };
+// Stow may use a different packing time without moving the provider event.
+DateTime calendarPackingStart(Map data, DateTime event) {
+  final minutes = data['calendarPackingMinute'];
+  if (minutes is! int || minutes < 0 || minutes >= 1440) return event;
+  return DateTime(
+      event.year, event.month, event.day, minutes ~/ 60, minutes % 60);
 }
 
-bool calendarSeriesMatchesDate(PackingListsRecord record, DateTime start) {
-  final excluded = _recordExcludedDates(record);
-  if (excluded.contains(_isoYmd(start))) return false;
-  final weekdays = _recordWeekdays(record);
-  if (weekdays.isNotEmpty && !weekdays.contains(start.weekday)) return false;
-  return true;
+bool calendarAllowsOccurrence(Map data, DateTime start) {
+  final day = _isoYmd(start);
+  final from = data['calendarFrom'];
+  final until = data['calendarUntil'];
+  if (from is String && day.compareTo(from) < 0 ||
+      until is String && day.compareTo(until) >= 0) return false;
+  final stop = data['calendarSkipFrom'];
+  if (stop is Map) {
+    final date = stop['${start.weekday}'];
+    if (date is String && day.compareTo(date) >= 0) return false;
+  }
+  final excluded = data['calendarExcludedDates'];
+  if (excluded is List && excluded.contains(day)) return false;
+  final days = data['calendarWeekdays'];
+  return days is! List || days.isEmpty || days.contains(start.weekday);
 }
+
+bool calendarSeriesMatchesDate(PackingListsRecord record, DateTime start) =>
+    calendarAllowsOccurrence(record.snapshotData, start);
 
 class PackReadyTimelineEntry {
   const PackReadyTimelineEntry({
@@ -613,8 +624,15 @@ List<PackingListsRecord> calendarEventMatchedRecords(
     ];
   }
   final occurrence = calendarMatchedRecords(entry, false, records);
-  if (occurrence.isNotEmpty || !entry.repeats) return occurrence;
-  return calendarMatchedRecords(entry, true, records);
+  if (!entry.repeats) return occurrence;
+  final parents =
+      occurrence.map((r) => r.snapshotData['calendarParentId']).toSet();
+  if (parents.any((id) => id is! String || id.isEmpty)) return occurrence;
+  return [
+    ...occurrence,
+    for (final series in calendarMatchedRecords(entry, true, records))
+      if (!parents.contains(series.reference.id)) series,
+  ];
 }
 
 List<CalendarEntry> _visibleCalendarEntries({
@@ -704,10 +722,11 @@ List<PackReadyTimelineEntry> packReadyTimelineEntries(
       timeline.add(
         PackReadyTimelineEntry(
           record: record,
-          date: event.start,
+          date: calendarPackingStart(record.snapshotData, event.start),
           id: id,
           eventTitle: event.title.trim().isNotEmpty ? event.title : null,
-          allDay: event.allDay,
+          allDay: event.allDay &&
+              record.snapshotData['calendarPackingMinute'] == null,
           location:
               event.event.location.isNotEmpty ? event.event.location : null,
         ),
@@ -750,9 +769,7 @@ DateTime? _effectiveCalendarActivityDate(
 }) {
   final stored = activity.leaveDate?.toLocal();
   if (stored == null) return null;
-  final excluded = _recordExcludedDates(activity);
   final weekdays = _recordWeekdays(activity);
-  if (excluded.isEmpty && weekdays.isEmpty) return stored;
   if (calendarSeriesMatchesDate(activity, stored)) return stored;
 
   final key = activity.snapshotData['calendarEventKey'];
@@ -766,10 +783,13 @@ DateTime? _effectiveCalendarActivityDate(
           entry.key(true) == key &&
           calendarSeriesMatchesDate(activity, entry.start)) {
         fallback ??= entry;
-        if (!entry.start.isBefore(today)) return entry.start;
+        if (!entry.start.isBefore(today))
+          return calendarPackingStart(activity.snapshotData, entry.start);
       }
     }
-    if (fallback != null) return fallback.start;
+    return fallback == null
+        ? null
+        : calendarPackingStart(activity.snapshotData, fallback.start);
   }
   if (weekdays.isNotEmpty) {
     for (var offset = 1; offset <= 60; offset++) {
@@ -968,7 +988,7 @@ Future<DocumentReference> createCalendarActivity(
   DateTime? previousLeaveDate,
 }) async {
   final ref = PackingListsRecord.createDoc(user, id: id);
-  final due = await writePackingList(
+  await writePackingList(
     ref,
     tripName: draft.name,
     activity: draft.activity,
@@ -987,16 +1007,9 @@ Future<DocumentReference> createCalendarActivity(
     calendarSource: source,
     previousLeaveDate: previousLeaveDate,
   );
-  if (due != null && calendarSession.activeUser == user) {
-    triggerPushNotification(
-      notificationTitle: draft.name,
-      notificationText: 'Finish packing for your trip.',
-      scheduledTime: due,
-      notificationSound: 'default',
-      userRefs: [user],
-      initialPageName: 'PackingList',
-      parameterData: {'listRef': ref},
-    );
+  final warning = await reconcileReminder(ref);
+  if (warning != null && calendarSession.activeUser == user) {
+    calendarSession.setError(warning);
   }
   return ref;
 }

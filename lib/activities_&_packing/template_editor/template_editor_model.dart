@@ -56,6 +56,8 @@ class TemplateEditorModel extends FlutterFlowModel<TemplateEditorWidget> {
 
   bool? modifyPromptBusy = false;
 
+  int editingItemIndex = -1;
+
   ///  State fields for stateful widgets in this page.
 
   // Stores action output result for [Custom Action - openCalendarAiEditor] action in TemplateEditor widget.
@@ -108,6 +110,8 @@ class TemplateEditorModel extends FlutterFlowModel<TemplateEditorWidget> {
       packingItemCategoryValueController?.value?.firstOrNull;
   set packingItemCategoryValue(String? val) =>
       packingItemCategoryValueController?.value = val != null ? [val] : [];
+  // Stores action output result for [Custom Action - checkDemoAccess] action in SaveChecklist widget.
+  bool? canCreate;
 
   @override
   void initState(BuildContext context) {}

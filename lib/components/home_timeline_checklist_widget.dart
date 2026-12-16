@@ -127,6 +127,7 @@ class _HomeTimelineChecklistWidgetState
                       packingItemItem.listRef,
                       packingItemItem.itemIndex,
                       !packingItemItem.packed,
+                      packingItemItem.sourceItem,
                     );
                   },
                   child: Container(

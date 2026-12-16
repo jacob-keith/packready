@@ -11,10 +11,14 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+import '/custom_code/actions/check_demo_access.dart';
+import '/custom_code/actions/save_ai_preference.dart'
+    show SuggestionAccess, AiSuggestionsDisabled;
 import 'dart:convert';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:go_router/go_router.dart' show GoRouterState;
 import '/auth/firebase_auth/auth_util.dart';
+import '/custom_code/actions/write_pack_ready_reminder.dart';
 import '/custom_code/actions/save_packing_list.dart';
 import '/index.dart' show PackingListWidget, TemplatesWidget;
 
@@ -423,6 +427,16 @@ Future<AiEditorDraftStruct> modifyAiEditorDraft(
     return AiEditorDraftStruct();
   }
   final existingItems = currentItems ?? const <PackItemStruct>[];
+  if (existingItems.length > 40 ||
+      existingItems
+              .map((item) => item.name.trim().toLowerCase())
+              .toSet()
+              .length !=
+          existingItems.length) {
+    showMessage(
+        'AI cannot safely replace this checklist. Edit it manually or use a shorter list with distinct names.');
+    return AiEditorDraftStruct();
+  }
   final existingByName = <String, PackItemStruct>{};
   for (final item in existingItems) {
     final lower = item.name.trim().toLowerCase();
@@ -433,40 +447,43 @@ Future<AiEditorDraftStruct> modifyAiEditorDraft(
     final today = DateUtils.dateOnly(DateTime.now());
     final Map<String, dynamic> draft;
     try {
-      final result = await FirebaseFunctions.instance
-          .httpsCallable(
-        'packReadyAiTripDraft',
-        options: HttpsCallableOptions(
-          timeout: const Duration(seconds: 40),
-        ),
-      )
-          .call({
-        'prompt': instruction,
-        'today': _ymd(today),
-        'sources': records.map((source) => source.toJson()).toList(),
-        'savedTemplateCount':
-            records.where((source) => source.kind == 'template').length,
-        'pickSourceItems': true,
-        'templateMode': currentAiEditorDraft(context) == null,
-        'currentChecklist': {
-          'title': _clip((currentTitle ?? '').trim(), 100),
-          'items': [
-            for (final item in existingItems.take(60))
-              if (item.name.trim().isNotEmpty)
-                {
-                  'name': _clip(item.name.trim(), 72),
-                  if (item.detail.trim().isNotEmpty)
-                    'detail': _clip(item.detail.trim(), 100),
-                  if (item.category.trim().isNotEmpty)
-                    'category': _clip(item.category.trim(), 40),
-                },
-          ],
-        },
-      });
+      final result = await SuggestionAccess.run(() => FirebaseFunctions.instance
+              .httpsCallable(
+            'packReadyAiTripDraft',
+            options: HttpsCallableOptions(
+              timeout: const Duration(seconds: 40),
+            ),
+          )
+              .call({
+            'prompt': instruction,
+            'today': _ymd(today),
+            'sources': records.map((source) => source.toJson()).toList(),
+            'savedTemplateCount':
+                records.where((source) => source.kind == 'template').length,
+            'pickSourceItems': true,
+            'templateMode': currentAiEditorDraft(context) == null,
+            'currentChecklist': {
+              'title': _clip((currentTitle ?? '').trim(), 100),
+              'items': [
+                for (final item in existingItems.take(60))
+                  if (item.name.trim().isNotEmpty)
+                    {
+                      'name': _clip(item.name.trim(), 72),
+                      if (item.detail.trim().isNotEmpty)
+                        'detail': _clip(item.detail.trim(), 100),
+                      if (item.category.trim().isNotEmpty)
+                        'category': _clip(item.category.trim(), 40),
+                    },
+              ],
+            },
+          }));
       draft = Map<String, dynamic>.from(result.data as Map);
       if (draft['title'] is! String || draft['starterItems'] is! List) {
         throw const FormatException('Invalid AI checklist edit');
       }
+    } on AiSuggestionsDisabled {
+      if (context.mounted) showMessage(AiSuggestionsDisabled.message);
+      return AiEditorDraftStruct();
     } on FirebaseFunctionsException catch (error) {
       if (context.mounted) {
         showMessage(switch (error.code) {
@@ -487,8 +504,10 @@ Future<AiEditorDraftStruct> modifyAiEditorDraft(
     final seen = <String>{};
     final updated = <PackItemStruct>[];
     for (final raw in draft['starterItems'] as List) {
-      if (raw is! String) continue;
-      final name = _clip(raw.trim(), 72);
+      if (raw is! String || raw.trim().isEmpty || raw.trim().length > 72) {
+        throw const FormatException('Invalid checklist item');
+      }
+      final name = raw.trim();
       final lower = name.toLowerCase();
       if (name.isEmpty || !seen.add(lower)) continue;
       final prior = existingByName[lower];
@@ -497,10 +516,18 @@ Future<AiEditorDraftStruct> modifyAiEditorDraft(
             ? PackItemStruct.fromMap({...prior.toMap(), 'name': name})
             : PackItemStruct(name: name, packed: false),
       );
-      if (updated.length >= 40) break;
+      if (updated.length > 40) throw const FormatException('Too many items');
     }
     final fallbackTitle = (currentTitle ?? '').trim();
     final title = _clip((draft['title'] as String).trim(), 72);
+    if (updated.isEmpty ||
+        ((title.isEmpty || title == fallbackTitle) &&
+            updated.length == existingItems.length &&
+            updated.indexed.every(
+                (pair) => pair.$2.name == existingItems[pair.$1].name))) {
+      showMessage('No usable changes returned. Your checklist is unchanged.');
+      return AiEditorDraftStruct();
+    }
     _lastModifySucceeded[page] = true;
     return AiEditorDraftStruct(
       title: title.isEmpty
@@ -525,6 +552,7 @@ Future<_AiResult?> _requestDraft(
   CalendarAiTarget? calendar, {
   bool templateMode = false,
 }) async {
+  if (!await checkDemoAccess(context, 'ai', '')) return null;
   final entered = (rawPrompt ?? '').trim();
   final linkedEvent = calendar?.eventId != null;
   final prompt = linkedEvent
@@ -557,28 +585,36 @@ Future<_AiResult?> _requestDraft(
       draft = _localDraft(prompt, records);
     } else {
       try {
-        final result = await FirebaseFunctions.instance
-            .httpsCallable(
-          'packReadyAiTripDraft',
-          options: HttpsCallableOptions(
-            timeout: const Duration(seconds: 40),
-          ),
-        )
-            .call({
-          'prompt': prompt,
-          'today': _ymd(anchor),
-          'sources': records.map((source) => source.toJson()).toList(),
-          'savedTemplateCount':
-              records.where((source) => source.kind == 'template').length,
-          'pickSourceItems': true,
-          if (templateMode) 'templateMode': true,
-        });
+        final result =
+            await SuggestionAccess.run(() => FirebaseFunctions.instance
+                    .httpsCallable(
+                  'packReadyAiTripDraft',
+                  options: HttpsCallableOptions(
+                    timeout: const Duration(seconds: 40),
+                  ),
+                )
+                    .call({
+                  'prompt': prompt,
+                  'today': _ymd(anchor),
+                  'sources': records.map((source) => source.toJson()).toList(),
+                  'savedTemplateCount': records
+                      .where((source) => source.kind == 'template')
+                      .length,
+                  'pickSourceItems': true,
+                  if (templateMode) 'templateMode': true,
+                }));
         draft = Map<String, dynamic>.from(result.data as Map);
         if (draft['title'] is! String ||
+            draft['starterItems'] is! List ||
+            (draft['starterItems'] as List)
+                .any((v) => v is! String || v.trim().isEmpty) ||
             draft['sourceIds'] is! List ||
             draft['extras'] is! List) {
           throw const FormatException('Invalid AI draft');
         }
+      } on AiSuggestionsDisabled {
+        if (context.mounted) showMessage(AiSuggestionsDisabled.message);
+        return null;
       } on FirebaseFunctionsException catch (error) {
         if (context.mounted) {
           showMessage(switch (error.code) {
@@ -608,6 +644,18 @@ Future<_AiResult?> _requestDraft(
               (pick['sourceId'], pick['itemName']),
           }
         : null;
+    if (picked != null &&
+        (picked is! List ||
+            picked.any((pick) =>
+                pick is! Map ||
+                !records.any((source) =>
+                    source.id == pick['sourceId'] &&
+                    source.items.any((item) =>
+                        _clip(item.name, 70) == pick['itemName']))))) {
+      showMessage(
+          'The selected source items could not be verified. Try again.');
+      return null;
+    }
     final unique = <String>{};
     final exact = [
       for (final source in records)
@@ -638,7 +686,21 @@ Future<_AiResult?> _requestDraft(
     final extras = templateMode
         ? const <String>[]
         : newItems(draft['extras'], 3, nameLimit: null);
+    if (exact.isEmpty && essentials.isEmpty) {
+      showMessage(
+          'No usable checklist items returned. Edit the prompt and try again.');
+      return null;
+    }
     final leaveDate = templateMode ? null : _isoDay(draft['activityDate']);
+    if (!templateMode &&
+        !linkedEvent &&
+        ((draft['repeatRule'] != null && repeat == null) ||
+            (draft['activityDate'] != null && leaveDate == null) ||
+            (repeat != null && repeat.expand().dates.isEmpty))) {
+      showMessage(
+          'Check the dates, weekdays and times. The draft schedule was incomplete.');
+      return null;
+    }
     if (!context.mounted || (!sample && currentUserReference != user))
       return null;
     final title = _clip((draft['title'] as String).trim(), 72);
@@ -706,6 +768,7 @@ class AiDraftEditorSession {
             : calendar!.end!.difference(calendar.start!),
         location = calendar?.location ?? '';
 
+  final owner = currentUserReference;
   DateTime date;
   final _RepeatRule? repeat;
   final bool scheduleMissing, sample;
@@ -818,10 +881,14 @@ class AiDraftEditorSession {
       return;
     }
     final user = currentUserReference;
-    if (user == null) {
+    if (user == null || user != owner) {
       message('Sign in again to save this draft.');
       return;
     }
+    if ((template || (calendar != null && alsoSaveTemplate)) &&
+        _templateRef == null &&
+        !await checkDemoAccess(context, 'template', '')) return;
+    if (_saving || !context.mounted || currentUserReference != user) return;
     _saving = true;
     final checklist = [
       for (final item in items) PackItemStruct.fromMap(item.toMap()),
@@ -842,10 +909,18 @@ class AiDraftEditorSession {
                     false,
                     checklist,
                   )
-                : await _saveSeries(user, name, rule, checklist);
+                : await _saveSeries(context, user, name, rule, checklist);
         if (ref == null) throw StateError('Activity could not be saved');
+        if (rule == null) await reconcileReminders(context, [ref]);
+        if (!context.mounted || currentUserReference != user) return;
         if (calendar != null && alsoSaveTemplate) {
-          await _saveTemplate(user, name, checklist);
+          try {
+            await _saveTemplate(user, name, checklist);
+          } catch (_) {
+            if (!context.mounted || currentUserReference != user) return;
+            message(
+                'Activity saved. Could not save the template. Open the saved activity to make changes.');
+          }
         }
         if (context.mounted) {
           if (calendar != null) {
@@ -868,7 +943,7 @@ class AiDraftEditorSession {
         message(
           template
               ? "Couldn't save your template. Try again."
-              : "Couldn't create your activity. Try again.",
+              : "Could not confirm the activity save. Check your activities before retrying.",
         );
     } finally {
       _saving = false;
@@ -906,7 +981,8 @@ class AiDraftEditorSession {
       tripName: name,
       activity: 'Custom',
       leaveDate: calendarStart,
-      recurring: false,
+      recurring: key != null &&
+          (key.startsWith('series:') || key.contains(':series:')),
       items: checklist,
       calendarEventKey: key,
       calendarId: target.calendarId,
@@ -921,6 +997,7 @@ class AiDraftEditorSession {
   }
 
   Future<DocumentReference> _saveSeries(
+    BuildContext context,
     DocumentReference user,
     String name,
     _RepeatRule rule,
@@ -928,15 +1005,9 @@ class AiDraftEditorSession {
   ) async {
     final dates = rule.expand().dates;
     final series = (_seriesRef ??= PackingListsRecord.createDoc(user)).id;
-    final batch = FirebaseFirestore.instance.batch();
     final now = DateTime.now();
-    final reminderMinutes = switch (currentUserDocument?.defaultReminder) {
-      '30 mins before' => 30,
-      '1 hour before leaving' => 60,
-      '2 hours before' => 120,
-      '1 day before' => 1440,
-      _ => null,
-    };
+    final lead = defaultPackingLead();
+    final rows = <Map<String, dynamic>>[];
     final refs = <DocumentReference>[];
     for (final day in dates) {
       final items = [...checklist];
@@ -959,11 +1030,10 @@ class AiDraftEditorSession {
         id: '${series}_${_ymd(day)}',
       );
       final start = rule.startAt(day);
-      final reminder = reminderMinutes == null
-          ? null
-          : start.subtract(Duration(minutes: reminderMinutes));
       refs.add(ref);
-      batch.set(ref, {
+      rows.add({
+        'reminderQueuedMs': <int>[],
+        if (lead != null) 'reminderLeadMinutes': lead,
         ...createPackingListsRecordData(
           tripName: name,
           activity: 'Custom',
@@ -971,8 +1041,7 @@ class AiDraftEditorSession {
           createdTime: now,
           completed: false,
           recurring: true,
-          reminderTime:
-              reminder != null && reminder.isAfter(now) ? reminder : null,
+          reminderTime: packingReminderAt(start, lead),
         ),
         ...mapToFirestore({
           'items': getPackItemListFirestoreData(items),
@@ -985,7 +1054,13 @@ class AiDraftEditorSession {
         }),
       });
     }
-    await batch.commit();
+    await user.firestore.runTransaction((tx) async {
+      final existing = await Future.wait([for (final ref in refs) tx.get(ref)]);
+      for (final (i, snapshot) in existing.indexed) {
+        if (!snapshot.exists) tx.set(refs[i], rows[i]);
+      }
+    });
+    await reconcileReminders(context, refs);
     return refs.first;
   }
 }
@@ -1096,6 +1171,7 @@ class _RepeatRule {
   static _RepeatRule? fromJson(Object? input) {
     if (input is! Map ||
         input['weekdays'] is! List ||
+        (input['weekdays'] as List).any((v) => v is! int) ||
         input['excludeHolidays'] is! bool) return null;
     final days = (input['weekdays'] as List).whereType<int>().toSet().toList()
       ..sort();
@@ -1104,6 +1180,10 @@ class _RepeatRule {
     final from = _clockMinutes(input['startTime']);
     final to = _clockMinutes(input['endTime']);
     final exceptions = input['dayExceptions'];
+    if (exceptions != null &&
+        (exceptions is! List ||
+            exceptions.any((e) => _DayException.fromJson(e) == null)))
+      return null;
     if (days.isEmpty ||
         days.first < 1 ||
         days.last > 7 ||

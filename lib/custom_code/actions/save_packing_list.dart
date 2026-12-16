@@ -12,13 +12,13 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 import 'dart:async';
-import 'dart:convert';
 import 'package:collection/collection.dart';
 import '/auth/firebase_auth/auth_util.dart';
 
-final _packingDrafts = Expando<Map<String, DocumentReference>>(
-  'packing list drafts',
-);
+// Keep one unresolved creation reference per account across route changes.
+// The transaction reads this ref before writing, including after an ambiguous error.
+final _packingDrafts = <String, DocumentReference>{};
+final _creatingLists = <String>{};
 
 Future<DocumentReference?> savePackingList(
   BuildContext context,
@@ -48,24 +48,22 @@ Future<DocumentReference?> savePackingListDraft(
   PackingListsRecord? editing,
   bool itemsChanged = false,
 }) async {
+  final app = FFAppState();
+  app.packingSaveMessage =
+      'Could not save your activity. Reopen it or try again.';
   final user = currentUserReference;
   if (user == null ||
       tripName == null ||
       activity == null ||
       (leaveDate == null && editing == null) ||
-      items == null) return null;
-  if (editing != null && editing.parentReference != user) return null;
+      items == null ||
+      (editing != null && editing.parentReference != user)) return null;
+  if (editing == null && !_creatingLists.add(user.path)) {
+    app.packingSaveMessage = 'An activity is still saving. Please wait.';
+    return null;
+  }
   final ref = editing?.reference ??
-      _newPackingListRef(
-        context,
-        user,
-        tripName,
-        activity,
-        leaveDate!,
-        recurring,
-        items,
-        location,
-      );
+      (_packingDrafts[user.path] ??= PackingListsRecord.createDoc(user));
   try {
     final write = writePackingList(
       ref,
@@ -73,47 +71,39 @@ Future<DocumentReference?> savePackingListDraft(
       activity: activity,
       leaveDate: leaveDate,
       recurring: recurring,
-      items: items,
+      items: items.map((i) => PackItemStruct.fromMap(i.toMap())).toList(),
       location: location,
       editing: editing,
+      manualCreate: editing == null,
       itemsChanged: itemsChanged,
       maxAttempts: editing == null ? 1 : 5,
     );
-    if (editing == null) {
-      await write.timeout(const Duration(milliseconds: 1700));
-    } else {
-      await write;
+    await write;
+    if (editing == null && context.mounted && currentUserReference == user) {
+      _packingDrafts.remove(user.path);
     }
-    return ref;
-  } on FirebaseException {
+    return currentUserReference == user ? ref : null;
+  } on FirebaseException catch (e) {
+    if (const {'unavailable', 'deadline-exceeded', 'network-request-failed'}
+        .contains(e.code)) {
+      app.packingSaveMessage =
+          "Couldn't create your list. Please check your connection and try again.";
+    }
     return null;
   } on TimeoutException {
+    app.packingSaveMessage =
+        "Couldn't create your list. Please check your connection and try again.";
     return null;
+  } on StateError {
+    if (editing == null) {
+      _packingDrafts.remove(user.path);
+      app.packingSaveMessage =
+          'Check My Activities for the previous save before creating another list.';
+    }
+    return null;
+  } finally {
+    if (editing == null) _creatingLists.remove(user.path);
   }
-}
-
-DocumentReference _newPackingListRef(
-  BuildContext context,
-  DocumentReference user,
-  String tripName,
-  String activity,
-  DateTime leaveDate,
-  bool? recurring,
-  List<PackItemStruct> items,
-  String? location,
-) {
-  final draft = jsonEncode([
-    user.path,
-    tripName,
-    activity,
-    leaveDate.millisecondsSinceEpoch,
-    recurring,
-    location,
-    getPackItemListFirestoreData(items),
-  ]);
-  final route = ModalRoute.of(context) ?? context;
-  final refs = _packingDrafts[route] ??= {};
-  return refs.putIfAbsent(draft, () => PackingListsRecord.createDoc(user));
 }
 
 Future<DateTime?> writePackingList(
@@ -137,6 +127,7 @@ Future<DateTime?> writePackingList(
   DateTime? previousLeaveDate,
   PackingListsRecord? editing,
   bool itemsChanged = false,
+  bool manualCreate = false,
   int maxAttempts = 5,
 }) async {
   final data = packingListCreationData(
@@ -175,10 +166,25 @@ Future<DateTime?> writePackingList(
       if (leaveDate != null &&
           editing.leaveDate?.isAtSameMomentAs(leaveDate) != true) {
         update['leaveDate'] = data['leaveDate'];
+        final lead = saved.snapshotData['reminderLeadMinutes'];
+        if (lead is int) {
+          update['reminderTime'] =
+              packingReminderAt(leaveDate, lead) ?? FieldValue.delete();
+        }
         final oldStart = saved.leaveDate;
         final oldEnd = saved.snapshotData['endTime'] as DateTime?;
         if (oldStart != null && oldEnd != null) {
-          update['endTime'] = leaveDate.add(oldEnd.difference(oldStart));
+          final wasAllDay = saved.snapshotData['calendarAllDay'] == true;
+          final timed = leaveDate.hour != 0 || leaveDate.minute != 0;
+          if (wasAllDay &&
+              timed &&
+              oldEnd ==
+                  DateTime(oldStart.year, oldStart.month, oldStart.day + 1)) {
+            update['calendarAllDay'] = false;
+            update['endTime'] = leaveDate.add(const Duration(hours: 1));
+          } else {
+            update['endTime'] = leaveDate.add(oldEnd.difference(oldStart));
+          }
         }
       }
       if (itemsChanged) {
@@ -189,8 +195,21 @@ Future<DateTime?> writePackingList(
           throw StateError('Packing items changed');
         }
         update['items'] = data['items'];
+        update['completed'] = data['completed'];
       }
       if (update.isNotEmpty) transaction.update(ref, update);
+      return null;
+    }
+    if (snapshot.exists && manualCreate) {
+      final prior = PackingListsRecord.fromSnapshot(snapshot);
+      if (prior.tripName != tripName ||
+          prior.activity != activity ||
+          prior.leaveDate?.isAtSameMomentAs(leaveDate!) != true ||
+          prior.recurring != (recurring ?? false) ||
+          (prior.snapshotData['location'] ?? '') != (location ?? '') ||
+          !const ListEquality<PackItemStruct>().equals(prior.items, items)) {
+        throw StateError('Earlier submission differs from draft');
+      }
       return null;
     }
     if (snapshot.exists) {
@@ -203,15 +222,13 @@ Future<DateTime?> writePackingList(
       if (saved.leaveDate?.isAtSameMomentAs(previousLeaveDate) != true) {
         return null;
       }
-      final restoredReminder = saved.reminderTime == null ? reminder : null;
-      transaction.update(
-        ref,
-        createPackingListsRecordData(
-          leaveDate: leaveDate,
-          reminderTime: restoredReminder,
-        ),
-      );
-      return restoredReminder;
+      final lead = saved.snapshotData['reminderLeadMinutes'];
+      final next = lead is int ? packingReminderAt(leaveDate, lead) : null;
+      transaction.update(ref, {
+        'leaveDate': leaveDate,
+        if (lead is int) 'reminderTime': next ?? FieldValue.delete(),
+      });
+      return next;
     }
     transaction.set(ref, data);
     return reminder;
@@ -236,17 +253,20 @@ Map<String, dynamic> packingListCreationData({
   bool calendarAllDay = false,
   bool completed = false,
 }) {
+  final lead = defaultPackingLead();
   final reminder =
-      leaveDate == null ? null : defaultPackingReminderTime(leaveDate);
+      leaveDate == null ? null : packingReminderAt(leaveDate, lead);
 
   return {
+    'reminderQueuedMs': <int>[],
+    if (lead != null) 'reminderLeadMinutes': lead,
     ...createPackingListsRecordData(
       tripName: tripName,
       activity: activity,
       leaveDate: leaveDate,
       createdTime: DateTime.now(),
       recurring: recurring,
-      completed: completed,
+      completed: items.isNotEmpty && items.every((item) => item.packed),
       reminderTime: reminder,
     ),
     ...mapToFirestore({'items': getPackItemListFirestoreData(items)}),
@@ -265,14 +285,17 @@ Map<String, dynamic> packingListCreationData({
   };
 }
 
-DateTime? defaultPackingReminderTime(DateTime leaveDate) {
-  final minutes = switch (currentUserDocument?.defaultReminder) {
+int? defaultPackingLead() {
+  return switch (currentUserDocument?.defaultReminder) {
     '30 mins before' => 30,
     '1 hour before leaving' => 60,
     '2 hours before' => 120,
     '1 day before' => 1440,
     _ => null,
   };
+}
+
+DateTime? packingReminderAt(DateTime leaveDate, int? minutes) {
   final candidate =
       minutes == null ? null : leaveDate.subtract(Duration(minutes: minutes));
   return candidate != null && candidate.isAfter(DateTime.now())

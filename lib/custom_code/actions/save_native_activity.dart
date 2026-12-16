@@ -13,11 +13,10 @@ import 'package:flutter/material.dart' hide RepeatMode;
 
 import 'package:collection/collection.dart';
 import '/auth/firebase_auth/auth_util.dart';
-import '/backend/push_notifications/push_notifications_util.dart';
+import '/custom_code/actions/write_pack_ready_reminder.dart';
 import '/custom_code/actions/load_native_activity.dart'
     show nativeActivitySnapshot;
 import '/custom_code/actions/save_packing_list.dart';
-import '/index.dart';
 
 Future<DocumentReference?> saveNativeActivity(
   BuildContext context,
@@ -29,6 +28,8 @@ Future<DocumentReference?> saveNativeActivity(
   bool? recurring,
   List<PackItemStruct>? items,
 ) async {
+  FFAppState().packingSaveMessage =
+      'Could not save your activity. Reopen it or try again.';
   final isEditing = editing == true;
   final useDate = hasDate == true;
   final isRecurring = recurring == true;
@@ -69,19 +70,9 @@ Future<DocumentReference?> saveNativeActivity(
   } on StateError {
     return null;
   }
-  if (!isEditing && ref != null) {
-    final due = defaultPackingReminderTime(leave!);
-    if (due != null) {
-      triggerPushNotification(
-        notificationTitle: cleanName,
-        notificationText: 'Finish packing for your trip.',
-        scheduledTime: due,
-        notificationSound: 'default',
-        userRefs: [user],
-        initialPageName: PackingListWidget.routeName,
-        parameterData: {'listRef': ref},
-      );
-    }
+  if (ref != null) {
+    final warning = await reconcileReminder(ref);
+    if (currentUserReference == user) showReminderWarning(context, warning);
   }
   return ref;
 }

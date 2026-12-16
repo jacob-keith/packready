@@ -52,13 +52,12 @@ class _PricingCardChild2WidgetState extends State<PricingCardChild2Widget> {
           model: _model.planFeatureModel1,
           updateCallback: () => safeSetState(() {}),
           child: PlanFeatureWidget(
+            text: 'AI Suggestions settings control',
             icon: Icon(
-              Icons.add,
-              color: Colors.transparent,
-              size: 0.0,
+              Icons.check_rounded,
+              color: FlutterFlowTheme.of(context).primary,
+              size: 18.0,
             ),
-            color: Color(0x00000000),
-            text: 'Unlimited template slots',
           ),
         ),
         wrapWithModel(
@@ -66,12 +65,11 @@ class _PricingCardChild2WidgetState extends State<PricingCardChild2Widget> {
           updateCallback: () => safeSetState(() {}),
           child: PlanFeatureWidget(
             icon: Icon(
-              Icons.add,
-              color: Colors.transparent,
-              size: 0.0,
+              Icons.check_rounded,
+              color: FlutterFlowTheme.of(context).primary,
+              size: 18.0,
             ),
-            color: Color(0x00000000),
-            text: 'AI-powered packing suggestions',
+            text: 'Unlimited packing template slots',
           ),
         ),
         wrapWithModel(
@@ -79,12 +77,11 @@ class _PricingCardChild2WidgetState extends State<PricingCardChild2Widget> {
           updateCallback: () => safeSetState(() {}),
           child: PlanFeatureWidget(
             icon: Icon(
-              Icons.add,
-              color: Colors.transparent,
-              size: 0.0,
+              Icons.check_rounded,
+              color: FlutterFlowTheme.of(context).primary,
+              size: 18.0,
             ),
-            color: Color(0x00000000),
-            text: 'Advanced customization',
+            text: 'Unlimited AI-powered suggestions',
           ),
         ),
         wrapWithModel(
@@ -92,12 +89,11 @@ class _PricingCardChild2WidgetState extends State<PricingCardChild2Widget> {
           updateCallback: () => safeSetState(() {}),
           child: PlanFeatureWidget(
             icon: Icon(
-              Icons.add,
-              color: Colors.transparent,
-              size: 0.0,
+              Icons.check_rounded,
+              color: FlutterFlowTheme.of(context).primary,
+              size: 18.0,
             ),
-            color: Color(0x00000000),
-            text: 'Unlimited sharing',
+            text: 'Advanced AI customization',
           ),
         ),
         wrapWithModel(
@@ -105,47 +101,23 @@ class _PricingCardChild2WidgetState extends State<PricingCardChild2Widget> {
           updateCallback: () => safeSetState(() {}),
           child: PlanFeatureWidget(
             icon: Icon(
-              Icons.add,
-              color: Colors.transparent,
-              size: 0.0,
+              Icons.check_rounded,
+              color: FlutterFlowTheme.of(context).primary,
+              size: 18.0,
             ),
-            color: Color(0x00000000),
-            text: 'All Free Tier features',
+            text: 'Unlimited sharing',
           ),
         ),
-        Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(4.0, 0.0, 4.0, 0.0),
-          child: Container(
-            child: Container(
-              decoration: BoxDecoration(
-                color: Color(0x1A00B894),
-                borderRadius: BorderRadius.circular(8.0),
-                shape: BoxShape.rectangle,
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(8.0),
-                child: Container(
-                  child: Text(
-                    'Or \$24.99/year (Save 30%)',
-                    style: FlutterFlowTheme.of(context).labelMedium.override(
-                          font: GoogleFonts.spaceGrotesk(
-                            fontWeight: FontWeight.bold,
-                            fontStyle: FlutterFlowTheme.of(context)
-                                .labelMedium
-                                .fontStyle,
-                          ),
-                          color: FlutterFlowTheme.of(context).success,
-                          letterSpacing: 0.0,
-                          fontWeight: FontWeight.bold,
-                          fontStyle: FlutterFlowTheme.of(context)
-                              .labelMedium
-                              .fontStyle,
-                          lineHeight: 1.2,
-                        ),
-                  ),
-                ),
-              ),
+        wrapWithModel(
+          model: _model.planFeatureModel6,
+          updateCallback: () => safeSetState(() {}),
+          child: PlanFeatureWidget(
+            icon: Icon(
+              Icons.check_rounded,
+              color: FlutterFlowTheme.of(context).primary,
+              size: 18.0,
             ),
+            text: 'All Free Tier features',
           ),
         ),
       ].divide(SizedBox(height: 8.0)),

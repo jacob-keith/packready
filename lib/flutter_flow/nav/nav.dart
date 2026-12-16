@@ -100,18 +100,15 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           builder: (context, params) => SignupWidget(),
         ),
         FFRoute(
-          name: SettingsWidget.routeName,
-          path: SettingsWidget.routePath,
-          builder: (context, params) => SettingsWidget(),
-        ),
-        FFRoute(
           name: SubscriptionPlansWidget.routeName,
           path: SubscriptionPlansWidget.routePath,
+          requireAuth: true,
           builder: (context, params) => SubscriptionPlansWidget(),
         ),
         FFRoute(
           name: ActivityEditorWidget.routeName,
           path: ActivityEditorWidget.routePath,
+          requireAuth: true,
           builder: (context, params) => ActivityEditorWidget(
             listRef: params.getParam(
               'listRef',
@@ -124,6 +121,7 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
         FFRoute(
           name: ActivitiesWidget.routeName,
           path: ActivitiesWidget.routePath,
+          requireAuth: true,
           builder: (context, params) => ActivitiesWidget(
             tabSlideOffset: params.getParam(
               'tabSlideOffset',
@@ -142,6 +140,7 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
         FFRoute(
           name: TemplateEditorWidget.routeName,
           path: TemplateEditorWidget.routePath,
+          requireAuth: true,
           builder: (context, params) => TemplateEditorWidget(
             templateRef: params.getParam(
               'templateRef',
@@ -192,16 +191,6 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           ),
         ),
         FFRoute(
-          name: PackReadyAiWidget.routeName,
-          path: PackReadyAiWidget.routePath,
-          builder: (context, params) => PackReadyAiWidget(
-            embedInTabShell: params.getParam(
-              'embedInTabShell',
-              ParamType.bool,
-            ),
-          ),
-        ),
-        FFRoute(
           name: ConnectionsWidget.routeName,
           path: ConnectionsWidget.routePath,
           requireAuth: true,
@@ -225,32 +214,9 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           builder: (context, params) => MyActivitiesWidget(),
         ),
         FFRoute(
-          name: LoginWidget.routeName,
-          path: LoginWidget.routePath,
-          builder: (context, params) => LoginWidget(),
-        ),
-        FFRoute(
-          name: ProfileWidget.routeName,
-          path: ProfileWidget.routePath,
-          builder: (context, params) => ProfileWidget(
-            tabSlideOffset: params.getParam(
-              'tabSlideOffset',
-              ParamType.double,
-            ),
-            tabHandoff: params.getParam(
-              'tabHandoff',
-              ParamType.String,
-            ),
-          ),
-        ),
-        FFRoute(
-          name: TestpageWidget.routeName,
-          path: TestpageWidget.routePath,
-          builder: (context, params) => TestpageWidget(),
-        ),
-        FFRoute(
           name: PackingListWidget.routeName,
           path: PackingListWidget.routePath,
+          requireAuth: true,
           builder: (context, params) => PackingListWidget(
             listRef: params.getParam(
               'listRef',
@@ -263,11 +229,13 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
         FFRoute(
           name: ProfileSetupInfoWidget.routeName,
           path: ProfileSetupInfoWidget.routePath,
+          requireAuth: true,
           builder: (context, params) => ProfileSetupInfoWidget(),
         ),
         FFRoute(
           name: ChecklistRunWidget.routeName,
           path: ChecklistRunWidget.routePath,
+          requireAuth: true,
           builder: (context, params) => ChecklistRunWidget(
             templateRef: params.getParam(
               'templateRef',
@@ -298,11 +266,13 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
         FFRoute(
           name: HistoryPageWidget.routeName,
           path: HistoryPageWidget.routePath,
+          requireAuth: true,
           builder: (context, params) => HistoryPageWidget(),
         ),
         FFRoute(
           name: RemindersPageWidget.routeName,
           path: RemindersPageWidget.routePath,
+          requireAuth: true,
           builder: (context, params) => RemindersPageWidget(
             tabSlideOffset: params.getParam(
               'tabSlideOffset',
@@ -319,8 +289,81 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           ),
         ),
         FFRoute(
+          name: EditpageWidget.routeName,
+          path: EditpageWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => EditpageWidget(),
+        ),
+        FFRoute(
+          name: SettingsWidget.routeName,
+          path: SettingsWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => SettingsWidget(),
+        ),
+        FFRoute(
+          name: PackReadyAiConfirmationWidget.routeName,
+          path: PackReadyAiConfirmationWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => PackReadyAiConfirmationWidget(
+            plan: params.getParam(
+              'plan',
+              ParamType.DataStruct,
+              isList: false,
+              structBuilder: PackReadyAiPlanStruct.fromSerializableMap,
+            ),
+          ),
+        ),
+        FFRoute(
+          name: CalendarWidget.routeName,
+          path: CalendarWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => CalendarWidget(
+            embedInTabShell: params.getParam(
+              'embedInTabShell',
+              ParamType.bool,
+            ),
+          ),
+        ),
+        FFRoute(
+          name: PackReadyAiWidget.routeName,
+          path: PackReadyAiWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => PackReadyAiWidget(
+            embedInTabShell: params.getParam(
+              'embedInTabShell',
+              ParamType.bool,
+            ),
+          ),
+        ),
+        FFRoute(
+          name: LoginWidget.routeName,
+          path: LoginWidget.routePath,
+          builder: (context, params) => LoginWidget(),
+        ),
+        FFRoute(
+          name: ProfileWidget.routeName,
+          path: ProfileWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => ProfileWidget(
+            tabSlideOffset: params.getParam(
+              'tabSlideOffset',
+              ParamType.double,
+            ),
+            tabHandoff: params.getParam(
+              'tabHandoff',
+              ParamType.String,
+            ),
+          ),
+        ),
+        FFRoute(
+          name: TestpageWidget.routeName,
+          path: TestpageWidget.routePath,
+          builder: (context, params) => TestpageWidget(),
+        ),
+        FFRoute(
           name: MainscreenWidget.routeName,
           path: MainscreenWidget.routePath,
+          requireAuth: true,
           builder: (context, params) => MainscreenWidget(
             tabSlideOffset: params.getParam(
               'tabSlideOffset',
@@ -337,29 +380,66 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           ),
         ),
         FFRoute(
-          name: PackReadyAiConfirmationWidget.routeName,
-          path: PackReadyAiConfirmationWidget.routePath,
-          builder: (context, params) => PackReadyAiConfirmationWidget(
-            plan: params.getParam(
-              'plan',
-              ParamType.DataStruct,
-              isList: false,
-              structBuilder: PackReadyAiPlanStruct.fromSerializableMap,
+          name: HelpPageWidget.routeName,
+          path: HelpPageWidget.routePath,
+          builder: (context, params) => HelpPageWidget(),
+        ),
+        FFRoute(
+          name: HelpGettingStartedWidget.routeName,
+          path: HelpGettingStartedWidget.routePath,
+          builder: (context, params) => HelpGettingStartedWidget(),
+        ),
+        FFRoute(
+          name: HelpPackingListsWidget.routeName,
+          path: HelpPackingListsWidget.routePath,
+          builder: (context, params) => HelpPackingListsWidget(
+            articleTitle: params.getParam(
+              'articleTitle',
+              ParamType.String,
+            ),
+            articleDescription: params.getParam(
+              'articleDescription',
+              ParamType.String,
+            ),
+            articleContent: params.getParam(
+              'articleContent',
+              ParamType.String,
             ),
           ),
         ),
         FFRoute(
-          name: EditpageWidget.routeName,
-          path: EditpageWidget.routePath,
-          builder: (context, params) => EditpageWidget(),
+          name: HelpSmartFeaturesWidget.routeName,
+          path: HelpSmartFeaturesWidget.routePath,
+          builder: (context, params) => HelpSmartFeaturesWidget(
+            articleTitle: params.getParam(
+              'articleTitle',
+              ParamType.String,
+            ),
+            articleDescription: params.getParam(
+              'articleDescription',
+              ParamType.String,
+            ),
+            articleContent: params.getParam(
+              'articleContent',
+              ParamType.String,
+            ),
+          ),
         ),
         FFRoute(
-          name: CalendarWidget.routeName,
-          path: CalendarWidget.routePath,
-          builder: (context, params) => CalendarWidget(
-            embedInTabShell: params.getParam(
-              'embedInTabShell',
-              ParamType.bool,
+          name: HelpPackingHistoryWidget.routeName,
+          path: HelpPackingHistoryWidget.routePath,
+          builder: (context, params) => HelpPackingHistoryWidget(
+            articleTitle: params.getParam(
+              'articleTitle',
+              ParamType.String,
+            ),
+            articleDescription: params.getParam(
+              'articleDescription',
+              ParamType.String,
+            ),
+            articleContent: params.getParam(
+              'articleContent',
+              ParamType.String,
             ),
           ),
         )

@@ -91,7 +91,7 @@ Future<void> watchActivityCatalog(BuildContext context, bool templates) async {
                 editable: list.reference.id.startsWith('shared_'),
                 trailing: '$packed of $total packed',
                 dateLabel: date == null
-                    ? ''
+                    ? 'No date'
                     : (date.isBefore(DateTime.now()) ? 'left ' : 'leaves ') +
                         dateTimeFormat('MMMEd', date),
               );

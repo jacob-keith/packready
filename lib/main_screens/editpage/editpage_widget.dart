@@ -1189,309 +1189,178 @@ class _EditpageWidgetState extends State<EditpageWidget> {
                                   verticalDirection: VerticalDirection.down,
                                   clipBehavior: Clip.none,
                                   children: [
-                                    InkWell(
-                                      splashColor: Colors.transparent,
-                                      focusColor: Colors.transparent,
-                                      hoverColor: Colors.transparent,
-                                      highlightColor: Colors.transparent,
-                                      onTap: () async {
-                                        logFirebaseEvent(
-                                            'EDITPAGE_PAGE_ActivityChip_ON_TAP');
-                                        if (_model.selectedActivities
-                                            .contains('Gym')) {
-                                          _model.removeFromSelectedActivities(
-                                              'Gym');
-                                          safeSetState(() {});
-                                        } else {
-                                          _model.addToSelectedActivities('Gym');
-                                          safeSetState(() {});
-                                        }
-                                      },
-                                      child: wrapWithModel(
-                                        model: _model.activityChipModel1,
-                                        updateCallback: () =>
-                                            safeSetState(() {}),
-                                        child: ActivityChipWidget(
-                                          icon: Icon(
-                                            Icons.fitness_center_rounded,
-                                            color: FlutterFlowTheme.of(context)
-                                                .primaryText,
-                                            size: 16.0,
-                                          ),
-                                          label: 'Gym',
-                                          selected: _model.selectedActivities
-                                              .contains('Gym'),
-                                          onToggle: (activityName) async {
-                                            logFirebaseEvent(
-                                                'EDITPAGE_PAGE_ActivityChip_CALLBACK');
-                                            if (_model.selectedActivities
-                                                .contains(activityName)) {
-                                              _model
-                                                  .removeFromSelectedActivities(
-                                                      activityName);
-                                              safeSetState(() {});
-                                            } else {
-                                              _model.addToSelectedActivities(
-                                                  activityName);
-                                              safeSetState(() {});
-                                            }
-                                          },
+                                    wrapWithModel(
+                                      model: _model.activityChipModel1,
+                                      updateCallback: () => safeSetState(() {}),
+                                      child: ActivityChipWidget(
+                                        icon: Icon(
+                                          Icons.fitness_center_rounded,
+                                          color: FlutterFlowTheme.of(context)
+                                              .primaryText,
+                                          size: 16.0,
                                         ),
+                                        label: 'Gym',
+                                        selected: _model.selectedActivities
+                                            .contains('Gym'),
+                                        onToggle: (activityName) async {
+                                          logFirebaseEvent(
+                                              'EDITPAGE_PAGE_ActivityChip_CALLBACK');
+                                          if (_model.selectedActivities
+                                              .contains(activityName)) {
+                                            _model.removeFromSelectedActivities(
+                                                activityName);
+                                            safeSetState(() {});
+                                          } else {
+                                            _model.addToSelectedActivities(
+                                                activityName);
+                                            safeSetState(() {});
+                                          }
+                                        },
                                       ),
                                     ),
-                                    InkWell(
-                                      splashColor: Colors.transparent,
-                                      focusColor: Colors.transparent,
-                                      hoverColor: Colors.transparent,
-                                      highlightColor: Colors.transparent,
-                                      onTap: () async {
-                                        logFirebaseEvent(
-                                            'EDITPAGE_PAGE_ActivityChip_ON_TAP');
-                                        if (_model.selectedActivities
-                                            .contains('Travel')) {
-                                          _model.removeFromSelectedActivities(
-                                              'Travel');
-                                          safeSetState(() {});
-                                        } else {
-                                          _model.addToSelectedActivities(
-                                              'Travel');
-                                          safeSetState(() {});
-                                        }
-                                      },
-                                      child: wrapWithModel(
-                                        model: _model.activityChipModel2,
-                                        updateCallback: () =>
-                                            safeSetState(() {}),
-                                        child: ActivityChipWidget(
-                                          icon: Icon(
-                                            Icons.flight_rounded,
-                                            color: FlutterFlowTheme.of(context)
-                                                .primaryText,
-                                            size: 16.0,
-                                          ),
-                                          label: 'Travel',
-                                          selected: _model.selectedActivities
-                                              .contains('Travel'),
-                                          onToggle: (activityName) async {
-                                            logFirebaseEvent(
-                                                'EDITPAGE_PAGE_ActivityChip_CALLBACK');
-                                            if (_model.selectedActivities
-                                                .contains(activityName)) {
-                                              _model
-                                                  .removeFromSelectedActivities(
-                                                      activityName);
-                                              safeSetState(() {});
-                                            } else {
-                                              _model.addToSelectedActivities(
-                                                  activityName);
-                                              safeSetState(() {});
-                                            }
-                                          },
+                                    wrapWithModel(
+                                      model: _model.activityChipModel2,
+                                      updateCallback: () => safeSetState(() {}),
+                                      child: ActivityChipWidget(
+                                        icon: Icon(
+                                          Icons.flight_rounded,
+                                          color: FlutterFlowTheme.of(context)
+                                              .primaryText,
+                                          size: 16.0,
                                         ),
+                                        label: 'Travel',
+                                        selected: _model.selectedActivities
+                                            .contains('Travel'),
+                                        onToggle: (activityName) async {
+                                          logFirebaseEvent(
+                                              'EDITPAGE_PAGE_ActivityChip_CALLBACK');
+                                          if (_model.selectedActivities
+                                              .contains(activityName)) {
+                                            _model.removeFromSelectedActivities(
+                                                activityName);
+                                            safeSetState(() {});
+                                          } else {
+                                            _model.addToSelectedActivities(
+                                                activityName);
+                                            safeSetState(() {});
+                                          }
+                                        },
                                       ),
                                     ),
-                                    InkWell(
-                                      splashColor: Colors.transparent,
-                                      focusColor: Colors.transparent,
-                                      hoverColor: Colors.transparent,
-                                      highlightColor: Colors.transparent,
-                                      onTap: () async {
-                                        logFirebaseEvent(
-                                            'EDITPAGE_PAGE_ActivityChip_ON_TAP');
-                                        if (_model.selectedActivities
-                                            .contains('Hiking')) {
-                                          _model.removeFromSelectedActivities(
-                                              'Hiking');
-                                          safeSetState(() {});
-                                        } else {
-                                          _model.addToSelectedActivities(
-                                              'Hiking');
-                                          safeSetState(() {});
-                                        }
-                                      },
-                                      child: wrapWithModel(
-                                        model: _model.activityChipModel3,
-                                        updateCallback: () =>
-                                            safeSetState(() {}),
-                                        child: ActivityChipWidget(
-                                          icon: Icon(
-                                            Icons.terrain_rounded,
-                                            color: FlutterFlowTheme.of(context)
-                                                .primaryText,
-                                            size: 16.0,
-                                          ),
-                                          label: 'Hiking',
-                                          selected: _model.selectedActivities
-                                              .contains('Hiking'),
-                                          onToggle: (activityName) async {
-                                            logFirebaseEvent(
-                                                'EDITPAGE_PAGE_ActivityChip_CALLBACK');
-                                            if (_model.selectedActivities
-                                                .contains(activityName)) {
-                                              _model
-                                                  .removeFromSelectedActivities(
-                                                      activityName);
-                                              safeSetState(() {});
-                                            } else {
-                                              _model.addToSelectedActivities(
-                                                  activityName);
-                                              safeSetState(() {});
-                                            }
-                                          },
+                                    wrapWithModel(
+                                      model: _model.activityChipModel3,
+                                      updateCallback: () => safeSetState(() {}),
+                                      child: ActivityChipWidget(
+                                        icon: Icon(
+                                          Icons.terrain_rounded,
+                                          color: FlutterFlowTheme.of(context)
+                                              .primaryText,
+                                          size: 16.0,
                                         ),
+                                        label: 'Hiking',
+                                        selected: _model.selectedActivities
+                                            .contains('Hiking'),
+                                        onToggle: (activityName) async {
+                                          logFirebaseEvent(
+                                              'EDITPAGE_PAGE_ActivityChip_CALLBACK');
+                                          if (_model.selectedActivities
+                                              .contains(activityName)) {
+                                            _model.removeFromSelectedActivities(
+                                                activityName);
+                                            safeSetState(() {});
+                                          } else {
+                                            _model.addToSelectedActivities(
+                                                activityName);
+                                            safeSetState(() {});
+                                          }
+                                        },
                                       ),
                                     ),
-                                    InkWell(
-                                      splashColor: Colors.transparent,
-                                      focusColor: Colors.transparent,
-                                      hoverColor: Colors.transparent,
-                                      highlightColor: Colors.transparent,
-                                      onTap: () async {
-                                        logFirebaseEvent(
-                                            'EDITPAGE_PAGE_ActivityChip_ON_TAP');
-                                        if (_model.selectedActivities
-                                            .contains('Camping')) {
-                                          _model.removeFromSelectedActivities(
-                                              'Camping');
-                                          safeSetState(() {});
-                                        } else {
-                                          _model.addToSelectedActivities(
-                                              'Camping');
-                                          safeSetState(() {});
-                                        }
-                                      },
-                                      child: wrapWithModel(
-                                        model: _model.activityChipModel4,
-                                        updateCallback: () =>
-                                            safeSetState(() {}),
-                                        child: ActivityChipWidget(
-                                          icon: Icon(
-                                            Icons.help,
-                                            color: FlutterFlowTheme.of(context)
-                                                .primaryText,
-                                            size: 16.0,
-                                          ),
-                                          label: 'Camping',
-                                          selected: _model.selectedActivities
-                                              .contains('Camping'),
-                                          onToggle: (activityName) async {
-                                            logFirebaseEvent(
-                                                'EDITPAGE_PAGE_ActivityChip_CALLBACK');
-                                            if (_model.selectedActivities
-                                                .contains(activityName)) {
-                                              _model
-                                                  .removeFromSelectedActivities(
-                                                      activityName);
-                                              safeSetState(() {});
-                                            } else {
-                                              _model.addToSelectedActivities(
-                                                  activityName);
-                                              safeSetState(() {});
-                                            }
-                                          },
+                                    wrapWithModel(
+                                      model: _model.activityChipModel4,
+                                      updateCallback: () => safeSetState(() {}),
+                                      child: ActivityChipWidget(
+                                        icon: Icon(
+                                          Icons.help,
+                                          color: FlutterFlowTheme.of(context)
+                                              .primaryText,
+                                          size: 16.0,
                                         ),
+                                        label: 'Camping',
+                                        selected: _model.selectedActivities
+                                            .contains('Camping'),
+                                        onToggle: (activityName) async {
+                                          logFirebaseEvent(
+                                              'EDITPAGE_PAGE_ActivityChip_CALLBACK');
+                                          if (_model.selectedActivities
+                                              .contains(activityName)) {
+                                            _model.removeFromSelectedActivities(
+                                                activityName);
+                                            safeSetState(() {});
+                                          } else {
+                                            _model.addToSelectedActivities(
+                                                activityName);
+                                            safeSetState(() {});
+                                          }
+                                        },
                                       ),
                                     ),
-                                    InkWell(
-                                      splashColor: Colors.transparent,
-                                      focusColor: Colors.transparent,
-                                      hoverColor: Colors.transparent,
-                                      highlightColor: Colors.transparent,
-                                      onTap: () async {
-                                        logFirebaseEvent(
-                                            'EDITPAGE_PAGE_ActivityChip_ON_TAP');
-                                        if (_model.selectedActivities
-                                            .contains('Road Trip')) {
-                                          _model.removeFromSelectedActivities(
-                                              'Road Trip');
-                                          safeSetState(() {});
-                                        } else {
-                                          _model.addToSelectedActivities(
-                                              'Road Trip');
-                                          safeSetState(() {});
-                                        }
-                                      },
-                                      child: wrapWithModel(
-                                        model: _model.activityChipModel5,
-                                        updateCallback: () =>
-                                            safeSetState(() {}),
-                                        child: ActivityChipWidget(
-                                          icon: Icon(
-                                            Icons.directions_car_rounded,
-                                            color: FlutterFlowTheme.of(context)
-                                                .primaryText,
-                                            size: 16.0,
-                                          ),
-                                          label: 'Road Trip',
-                                          selected: _model.selectedActivities
-                                              .contains('Road Trip'),
-                                          onToggle: (activityName) async {
-                                            logFirebaseEvent(
-                                                'EDITPAGE_PAGE_ActivityChip_CALLBACK');
-                                            if (_model.selectedActivities
-                                                .contains(activityName)) {
-                                              _model
-                                                  .removeFromSelectedActivities(
-                                                      activityName);
-                                              safeSetState(() {});
-                                            } else {
-                                              _model.addToSelectedActivities(
-                                                  activityName);
-                                              safeSetState(() {});
-                                            }
-                                          },
+                                    wrapWithModel(
+                                      model: _model.activityChipModel5,
+                                      updateCallback: () => safeSetState(() {}),
+                                      child: ActivityChipWidget(
+                                        icon: Icon(
+                                          Icons.directions_car_rounded,
+                                          color: FlutterFlowTheme.of(context)
+                                              .primaryText,
+                                          size: 16.0,
                                         ),
+                                        label: 'Road Trip',
+                                        selected: _model.selectedActivities
+                                            .contains('Road Trip'),
+                                        onToggle: (activityName) async {
+                                          logFirebaseEvent(
+                                              'EDITPAGE_PAGE_ActivityChip_CALLBACK');
+                                          if (_model.selectedActivities
+                                              .contains(activityName)) {
+                                            _model.removeFromSelectedActivities(
+                                                activityName);
+                                            safeSetState(() {});
+                                          } else {
+                                            _model.addToSelectedActivities(
+                                                activityName);
+                                            safeSetState(() {});
+                                          }
+                                        },
                                       ),
                                     ),
-                                    InkWell(
-                                      splashColor: Colors.transparent,
-                                      focusColor: Colors.transparent,
-                                      hoverColor: Colors.transparent,
-                                      highlightColor: Colors.transparent,
-                                      onTap: () async {
-                                        logFirebaseEvent(
-                                            'EDITPAGE_PAGE_ActivityChip_ON_TAP');
-                                        if (_model.selectedActivities
-                                            .contains('Other')) {
-                                          _model.removeFromSelectedActivities(
-                                              'Other');
-                                          safeSetState(() {});
-                                        } else {
-                                          _model
-                                              .addToSelectedActivities('Other');
-                                          safeSetState(() {});
-                                        }
-                                      },
-                                      child: wrapWithModel(
-                                        model: _model.activityChipModel6,
-                                        updateCallback: () =>
-                                            safeSetState(() {}),
-                                        child: ActivityChipWidget(
-                                          icon: Icon(
-                                            Icons.more_horiz_rounded,
-                                            color: FlutterFlowTheme.of(context)
-                                                .primaryText,
-                                            size: 16.0,
-                                          ),
-                                          label: 'Other',
-                                          selected: _model.selectedActivities
-                                              .contains('Other'),
-                                          onToggle: (activityName) async {
-                                            logFirebaseEvent(
-                                                'EDITPAGE_PAGE_ActivityChip_CALLBACK');
-                                            if (_model.selectedActivities
-                                                .contains(activityName)) {
-                                              _model
-                                                  .removeFromSelectedActivities(
-                                                      activityName);
-                                              safeSetState(() {});
-                                            } else {
-                                              _model.addToSelectedActivities(
-                                                  activityName);
-                                              safeSetState(() {});
-                                            }
-                                          },
+                                    wrapWithModel(
+                                      model: _model.activityChipModel6,
+                                      updateCallback: () => safeSetState(() {}),
+                                      child: ActivityChipWidget(
+                                        icon: Icon(
+                                          Icons.more_horiz_rounded,
+                                          color: FlutterFlowTheme.of(context)
+                                              .primaryText,
+                                          size: 16.0,
                                         ),
+                                        label: 'Other',
+                                        selected: _model.selectedActivities
+                                            .contains('Other'),
+                                        onToggle: (activityName) async {
+                                          logFirebaseEvent(
+                                              'EDITPAGE_PAGE_ActivityChip_CALLBACK');
+                                          if (_model.selectedActivities
+                                              .contains(activityName)) {
+                                            _model.removeFromSelectedActivities(
+                                                activityName);
+                                            safeSetState(() {});
+                                          } else {
+                                            _model.addToSelectedActivities(
+                                                activityName);
+                                            safeSetState(() {});
+                                          }
+                                        },
                                       ),
                                     ),
                                   ],
@@ -1650,31 +1519,73 @@ class _EditpageWidgetState extends State<EditpageWidget> {
                                   onPressed: () async {
                                     logFirebaseEvent(
                                         'EDITPAGE_PAGE_save_change_ON_TAP');
+                                    if (((String? dob) {
+                                      return (() {
+                                        final raw = (dob ?? '').trim();
+                                        if (raw.isEmpty) return true;
+                                        if (!RegExp(r'^\d{1,2}/\d{1,2}/\d{4}$')
+                                            .hasMatch(raw)) return false;
+                                        final parts = raw
+                                            .split('/')
+                                            .map(int.parse)
+                                            .toList();
+                                        final date = DateTime(
+                                            parts[2], parts[0], parts[1]);
+                                        return parts[2] > 0 &&
+                                            date.year == parts[2] &&
+                                            date.month == parts[0] &&
+                                            date.day == parts[1] &&
+                                            !date.isAfter(DateTime.now());
+                                      })();
+                                    }(_model
+                                        .txtDateOfBirthTextController.text))!) {
+                                      await currentUserReference!.update({
+                                        ...createUsersRecordData(
+                                          displayName: _model
+                                              .txtDisplayNameTextController
+                                              .text,
+                                          gender: _model.drpGenderValue,
+                                          dateOfBirth: (String? dob) {
+                                            return (dob ?? '')
+                                                .trim()
+                                                .split('/')
+                                                .map((s) => s.isEmpty
+                                                    ? ''
+                                                    : s.padLeft(2, '0'))
+                                                .join('/');
+                                          }(_model.txtDateOfBirthTextController
+                                              .text),
+                                          homeCity: _model.textController3.text,
+                                          defaultReminder: _model.dropdownValue,
+                                          profileCompleted: true,
+                                          email: '',
+                                          uid: '',
+                                          phoneNumber: '',
+                                        ),
+                                        ...mapToFirestore(
+                                          {
+                                            'activities':
+                                                _model.selectedActivities,
+                                          },
+                                        ),
+                                      });
 
-                                    await currentUserReference!.update({
-                                      ...createUsersRecordData(
-                                        displayName: _model
-                                            .txtDisplayNameTextController.text,
-                                        gender: _model.drpGenderValue,
-                                        dateOfBirth: _model
-                                            .txtDateOfBirthTextController.text,
-                                        homeCity: _model.textController3.text,
-                                        defaultReminder: _model.dropdownValue,
-                                        profileCompleted: true,
-                                        email: '',
-                                        uid: '',
-                                        phoneNumber: '',
-                                      ),
-                                      ...mapToFirestore(
-                                        {
-                                          'activities':
-                                              _model.selectedActivities,
-                                        },
-                                      ),
-                                    });
-
-                                    context
-                                        .pushNamed(MainscreenWidget.routeName);
+                                      context
+                                          .goNamed(MainscreenWidget.routeName);
+                                    } else {
+                                      // Enter a valid birth date as MM/DD/YYYY or leave it blank.
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Enter a valid birth date as MM/DD/YYYY or leave it blank.',
+                                            style: TextStyle(),
+                                          ),
+                                          duration:
+                                              Duration(milliseconds: 4000),
+                                        ),
+                                      );
+                                    }
                                   },
                                   text: 'Save Changes',
                                   options: FFButtonOptions(

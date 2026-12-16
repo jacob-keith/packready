@@ -19,13 +19,16 @@ class PricingCardWidget extends StatefulWidget {
     String? period,
     this.child,
     bool? current,
+    bool? saving,
+    this.onSelect,
   })  : this.title = title ?? 'Free Tier',
         this.subtitle =
             subtitle ?? 'For users who need basic packing features.',
         this.popular = popular ?? false,
         this.price = price ?? '\$0',
         this.period = period ?? 'mo',
-        this.current = current ?? false;
+        this.current = current ?? false,
+        this.saving = saving ?? false;
 
   final String title;
   final String subtitle;
@@ -34,6 +37,8 @@ class PricingCardWidget extends StatefulWidget {
   final String period;
   final Widget Function()? child;
   final bool current;
+  final bool saving;
+  final Future Function()? onSelect;
 
   @override
   State<PricingCardWidget> createState() => _PricingCardWidgetState();
@@ -71,15 +76,9 @@ class _PricingCardWidgetState extends State<PricingCardWidget> {
         borderRadius: BorderRadius.circular(16.0),
         shape: BoxShape.rectangle,
         border: Border.all(
-          color: valueOrDefault<Color>(
-            valueOrDefault<bool>(
-              widget!.popular,
-              false,
-            )
-                ? FlutterFlowTheme.of(context).primary
-                : FlutterFlowTheme.of(context).alternate,
-            FlutterFlowTheme.of(context).alternate,
-          ),
+          color: widget!.current
+              ? FlutterFlowTheme.of(context).primary
+              : FlutterFlowTheme.of(context).alternate,
           width: 2.0,
         ),
       ),
@@ -259,20 +258,32 @@ class _PricingCardWidgetState extends State<PricingCardWidget> {
                     ? widget.child!()
                     : SizedBox.shrink();
               }),
-              wrapWithModel(
-                model: _model.buttonModel,
-                updateCallback: () => safeSetState(() {}),
-                child: Button3Widget(
-                  icon: false,
-                  iconPresent: false,
-                  iconEnd: false,
-                  iconEndPresent: false,
-                  content: widget!.current ? 'Current Plan' : 'Select Plan',
-                  variant: 'primary',
-                  size: 'medium',
-                  fullWidth: true,
-                  loading: false,
-                  disabled: widget!.current,
+              InkWell(
+                splashColor: Colors.transparent,
+                focusColor: Colors.transparent,
+                hoverColor: Colors.transparent,
+                highlightColor: Colors.transparent,
+                onTap: () async {
+                  logFirebaseEvent('PRICING_CARD_COMP_Button_ON_TAP');
+                  if (!widget!.current && !widget!.saving) {
+                    await widget.onSelect?.call();
+                  }
+                },
+                child: wrapWithModel(
+                  model: _model.buttonModel,
+                  updateCallback: () => safeSetState(() {}),
+                  child: Button3Widget(
+                    icon: false,
+                    iconPresent: false,
+                    iconEnd: false,
+                    iconEndPresent: false,
+                    content: widget!.current ? 'Current Plan' : 'Select Plan',
+                    variant: 'primary',
+                    size: 'medium',
+                    fullWidth: true,
+                    loading: widget!.saving,
+                    disabled: widget!.current || widget!.saving,
+                  ),
                 ),
               ),
             ].divide(SizedBox(height: 16.0)),

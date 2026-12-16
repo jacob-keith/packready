@@ -1,6 +1,5 @@
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
-import '/backend/push_notifications/push_notifications_util.dart';
 import '/backend/schema/structs/index.dart';
 import '/components/schedule_preset_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -51,6 +50,8 @@ class ChecklistRunModel extends FlutterFlowModel<ChecklistRunWidget> {
       repeatChipsValueController?.value = val != null ? [val] : [];
   // Stores action output result for [Custom Action - savePackingList] action in CreateActivityFromChecklist widget.
   DocumentReference? goldenSavedList;
+  // Stores action output result for [Custom Action - writePackReadyReminder] action in CreateActivityFromChecklist widget.
+  PackReadyReminderWriteResultStruct? checklistQueue;
 
   @override
   void initState(BuildContext context) {

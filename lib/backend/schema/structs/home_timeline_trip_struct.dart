@@ -68,6 +68,9 @@ class HomeTimelineTripStruct extends FFFirebaseStruct {
     String? dayStatus,
     bool? dayLocalOnly,
     String? dividerStatus,
+
+    /// HomeTimelineTrip.weatherUnavailable
+    bool? weatherUnavailable,
     FirestoreUtilData firestoreUtilData = const FirestoreUtilData(),
   })  : _id = id,
         _listRef = listRef,
@@ -91,6 +94,7 @@ class HomeTimelineTripStruct extends FFFirebaseStruct {
         _dayStatus = dayStatus,
         _dayLocalOnly = dayLocalOnly,
         _dividerStatus = dividerStatus,
+        _weatherUnavailable = weatherUnavailable,
         super(firestoreUtilData);
 
   // "id" field.
@@ -259,6 +263,13 @@ class HomeTimelineTripStruct extends FFFirebaseStruct {
 
   bool hasDividerStatus() => _dividerStatus != null;
 
+  // "weatherUnavailable" field.
+  bool? _weatherUnavailable;
+  bool get weatherUnavailable => _weatherUnavailable ?? false;
+  set weatherUnavailable(bool? val) => _weatherUnavailable = val;
+
+  bool hasWeatherUnavailable() => _weatherUnavailable != null;
+
   static HomeTimelineTripStruct fromMap(Map<String, dynamic> data) =>
       HomeTimelineTripStruct(
         id: data['id'] as String?,
@@ -288,6 +299,7 @@ class HomeTimelineTripStruct extends FFFirebaseStruct {
         dayStatus: data['dayStatus'] as String?,
         dayLocalOnly: data['dayLocalOnly'] as bool?,
         dividerStatus: data['dividerStatus'] as String?,
+        weatherUnavailable: data['weatherUnavailable'] as bool?,
       );
 
   static HomeTimelineTripStruct? maybeFromMap(dynamic data) => data is Map
@@ -317,6 +329,7 @@ class HomeTimelineTripStruct extends FFFirebaseStruct {
         'dayStatus': _dayStatus,
         'dayLocalOnly': _dayLocalOnly,
         'dividerStatus': _dividerStatus,
+        'weatherUnavailable': _weatherUnavailable,
       }.withoutNulls;
 
   @override
@@ -409,6 +422,10 @@ class HomeTimelineTripStruct extends FFFirebaseStruct {
         'dividerStatus': serializeParam(
           _dividerStatus,
           ParamType.String,
+        ),
+        'weatherUnavailable': serializeParam(
+          _weatherUnavailable,
+          ParamType.bool,
         ),
       }.withoutNulls;
 
@@ -528,6 +545,11 @@ class HomeTimelineTripStruct extends FFFirebaseStruct {
           ParamType.String,
           false,
         ),
+        weatherUnavailable: deserializeParam(
+          data['weatherUnavailable'],
+          ParamType.bool,
+          false,
+        ),
       );
 
   @override
@@ -558,7 +580,8 @@ class HomeTimelineTripStruct extends FFFirebaseStruct {
         dayIndex == other.dayIndex &&
         dayStatus == other.dayStatus &&
         dayLocalOnly == other.dayLocalOnly &&
-        dividerStatus == other.dividerStatus;
+        dividerStatus == other.dividerStatus &&
+        weatherUnavailable == other.weatherUnavailable;
   }
 
   @override
@@ -584,7 +607,8 @@ class HomeTimelineTripStruct extends FFFirebaseStruct {
         dayIndex,
         dayStatus,
         dayLocalOnly,
-        dividerStatus
+        dividerStatus,
+        weatherUnavailable
       ]);
 }
 
@@ -610,6 +634,7 @@ HomeTimelineTripStruct createHomeTimelineTripStruct({
   String? dayStatus,
   bool? dayLocalOnly,
   String? dividerStatus,
+  bool? weatherUnavailable,
   Map<String, dynamic> fieldValues = const {},
   bool clearUnsetFields = true,
   bool create = false,
@@ -637,6 +662,7 @@ HomeTimelineTripStruct createHomeTimelineTripStruct({
       dayStatus: dayStatus,
       dayLocalOnly: dayLocalOnly,
       dividerStatus: dividerStatus,
+      weatherUnavailable: weatherUnavailable,
       firestoreUtilData: FirestoreUtilData(
         clearUnsetFields: clearUnsetFields,
         create: create,

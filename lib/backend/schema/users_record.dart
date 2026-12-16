@@ -120,6 +120,26 @@ class UsersRecord extends FirestoreRecord {
   String get connectionTag => _connectionTag ?? '';
   bool hasConnectionTag() => _connectionTag != null;
 
+  // "aiSuggestionsEnabled" field.
+  bool? _aiSuggestionsEnabled;
+  bool get aiSuggestionsEnabled => _aiSuggestionsEnabled ?? false;
+  bool hasAiSuggestionsEnabled() => _aiSuggestionsEnabled != null;
+
+  // "subscriptionPlan" field.
+  String? _subscriptionPlan;
+  String get subscriptionPlan => _subscriptionPlan ?? '';
+  bool hasSubscriptionPlan() => _subscriptionPlan != null;
+
+  // "subscriptionStartedAt" field.
+  DateTime? _subscriptionStartedAt;
+  DateTime? get subscriptionStartedAt => _subscriptionStartedAt;
+  bool hasSubscriptionStartedAt() => _subscriptionStartedAt != null;
+
+  // "subscriptionExpiresAt" field.
+  DateTime? _subscriptionExpiresAt;
+  DateTime? get subscriptionExpiresAt => _subscriptionExpiresAt;
+  bool hasSubscriptionExpiresAt() => _subscriptionExpiresAt != null;
+
   void _initializeFields() {
     _email = snapshotData['email'] as String?;
     _displayName = snapshotData['display_name'] as String?;
@@ -141,6 +161,10 @@ class UsersRecord extends FirestoreRecord {
     _dailyReminderEnabled = snapshotData['dailyReminderEnabled'] as bool?;
     _connectionHandle = snapshotData['connectionHandle'] as String?;
     _connectionTag = snapshotData['connectionTag'] as String?;
+    _aiSuggestionsEnabled = snapshotData['aiSuggestionsEnabled'] as bool?;
+    _subscriptionPlan = snapshotData['subscriptionPlan'] as String?;
+    _subscriptionStartedAt = snapshotData['subscriptionStartedAt'] as DateTime?;
+    _subscriptionExpiresAt = snapshotData['subscriptionExpiresAt'] as DateTime?;
   }
 
   static CollectionReference get collection =>
@@ -195,6 +219,10 @@ Map<String, dynamic> createUsersRecordData({
   bool? dailyReminderEnabled,
   String? connectionHandle,
   String? connectionTag,
+  bool? aiSuggestionsEnabled,
+  String? subscriptionPlan,
+  DateTime? subscriptionStartedAt,
+  DateTime? subscriptionExpiresAt,
 }) {
   final firestoreData = mapToFirestore(
     <String, dynamic>{
@@ -217,6 +245,10 @@ Map<String, dynamic> createUsersRecordData({
       'dailyReminderEnabled': dailyReminderEnabled,
       'connectionHandle': connectionHandle,
       'connectionTag': connectionTag,
+      'aiSuggestionsEnabled': aiSuggestionsEnabled,
+      'subscriptionPlan': subscriptionPlan,
+      'subscriptionStartedAt': subscriptionStartedAt,
+      'subscriptionExpiresAt': subscriptionExpiresAt,
     }.withoutNulls,
   );
 
@@ -248,7 +280,11 @@ class UsersRecordDocumentEquality implements Equality<UsersRecord> {
         e1?.logincount == e2?.logincount &&
         e1?.dailyReminderEnabled == e2?.dailyReminderEnabled &&
         e1?.connectionHandle == e2?.connectionHandle &&
-        e1?.connectionTag == e2?.connectionTag;
+        e1?.connectionTag == e2?.connectionTag &&
+        e1?.aiSuggestionsEnabled == e2?.aiSuggestionsEnabled &&
+        e1?.subscriptionPlan == e2?.subscriptionPlan &&
+        e1?.subscriptionStartedAt == e2?.subscriptionStartedAt &&
+        e1?.subscriptionExpiresAt == e2?.subscriptionExpiresAt;
   }
 
   @override
@@ -272,7 +308,11 @@ class UsersRecordDocumentEquality implements Equality<UsersRecord> {
         e?.logincount,
         e?.dailyReminderEnabled,
         e?.connectionHandle,
-        e?.connectionTag
+        e?.connectionTag,
+        e?.aiSuggestionsEnabled,
+        e?.subscriptionPlan,
+        e?.subscriptionStartedAt,
+        e?.subscriptionExpiresAt
       ]);
 
   @override

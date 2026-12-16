@@ -25,6 +25,8 @@ class PackReadySharedWithYouModel
 
   ///  State fields for stateful widgets in this component.
 
+  // Stores action output result for [Custom Action - checkDemoAccess] action in SharedTemplateAddCopy widget.
+  bool? canCopy;
   // Stores action output result for [Custom Action - mutatePackReadyConnection] action in SharedTemplateAddCopy widget.
   String? connectionOperationError;
   // Stores action output result for [Custom Action - mutatePackReadyConnection] action in SharedActivityAddCopy widget.

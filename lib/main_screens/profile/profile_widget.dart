@@ -1,8 +1,9 @@
 import '/auth/firebase_auth/auth_util.dart';
 import '/components/buttons_&_fields/button/button_widget.dart';
+import '/components/navigation/pack_ready_tab_bar/pack_ready_tab_bar_widget.dart';
+import '/components/profile_&_preferences/f_a_q_child/f_a_q_child_widget.dart';
 import '/components/profile_&_preferences/pref_child_defaults/pref_child_defaults_widget.dart';
 import '/components/profile_&_preferences/pref_child_staples/pref_child_staples_widget.dart';
-import '/components/profile_&_preferences/pref_section/pref_section_widget.dart';
 import '/components/trips_&_weather/stat_mini/stat_mini_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_animations.dart';
@@ -247,7 +248,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                   children: [
                                     AuthUserStreamWidget(
                                       builder: (context) => wrapWithModel(
-                                        model: _model.statMiniModel1,
+                                        model: _model.statMiniModel,
                                         updateCallback: () =>
                                             safeSetState(() {}),
                                         child: StatMiniWidget(
@@ -257,7 +258,7 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                                 .primary,
                                             size: 16.0,
                                           ),
-                                          label: 'Trips',
+                                          label: 'Activities',
                                           value: valueOrDefault<String>(
                                             (currentUserDocument?.activities
                                                         ?.toList() ??
@@ -267,34 +268,6 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                             '0',
                                           ),
                                         ),
-                                      ),
-                                    ),
-                                    wrapWithModel(
-                                      model: _model.statMiniModel2,
-                                      updateCallback: () => safeSetState(() {}),
-                                      child: StatMiniWidget(
-                                        icon: Icon(
-                                          Icons.inventory_2_rounded,
-                                          color: FlutterFlowTheme.of(context)
-                                              .primary,
-                                          size: 16.0,
-                                        ),
-                                        label: 'Items',
-                                        value: '142',
-                                      ),
-                                    ),
-                                    wrapWithModel(
-                                      model: _model.statMiniModel3,
-                                      updateCallback: () => safeSetState(() {}),
-                                      child: StatMiniWidget(
-                                        icon: Icon(
-                                          Icons.star_rounded,
-                                          color: FlutterFlowTheme.of(context)
-                                              .primary,
-                                          size: 16.0,
-                                        ),
-                                        label: 'Level',
-                                        value: 'Beginner',
                                       ),
                                     ),
                                   ].divide(SizedBox(width: 16.0)),
@@ -376,10 +349,10 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                         CrossAxisAlignment.stretch,
                                     children: [
                                       wrapWithModel(
-                                        model: _model.prefSectionModel1,
+                                        model: _model.fAQChildModel,
                                         updateCallback: () =>
                                             safeSetState(() {}),
-                                        child: PrefSectionWidget(
+                                        child: FAQChildWidget(
                                           icon: Icon(
                                             Icons.star_rounded,
                                             color: FlutterFlowTheme.of(context)
@@ -395,10 +368,10 @@ class _ProfileWidgetState extends State<ProfileWidget>
                                         ),
                                       ),
                                       wrapWithModel(
-                                        model: _model.prefSectionModel2,
+                                        model: _model.prefSectionModel,
                                         updateCallback: () =>
                                             safeSetState(() {}),
-                                        child: PrefSectionWidget(
+                                        child: FAQChildWidget(
                                           icon: Icon(
                                             Icons.help,
                                             color: FlutterFlowTheme.of(context)
@@ -428,234 +401,11 @@ class _ProfileWidgetState extends State<ProfileWidget>
                   ),
                 ),
               ),
-              Align(
-                alignment: AlignmentDirectional(0.0, 1.0),
-                child: Container(
-                  height: 75.0,
-                  decoration: BoxDecoration(
-                    color: FlutterFlowTheme.of(context).primaryBackground,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.max,
-                    mainAxisAlignment:
-                        (FFMainAxisAlignment.spaceBetween).flutterValue,
-                    children: [
-                      InkWell(
-                        splashColor: Colors.transparent,
-                        focusColor: Colors.transparent,
-                        hoverColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                        onTap: () async {
-                          logFirebaseEvent(
-                              'PROFILE_PAGE_Home_Container_ON_TAP');
-
-                          context.pushNamed(MainscreenWidget.routeName);
-                        },
-                        child: Container(
-                          width: 100.0,
-                          height: 80.0,
-                          decoration: BoxDecoration(
-                            color:
-                                FlutterFlowTheme.of(context).primaryBackground,
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            mainAxisAlignment:
-                                (FFMainAxisAlignment.start).flutterValue,
-                            children: [
-                              Icon(
-                                Icons.home,
-                                color: FlutterFlowTheme.of(context).primaryText,
-                                size: 28.0,
-                              ),
-                              Text(
-                                'Home\n',
-                                style: FlutterFlowTheme.of(context)
-                                    .bodyMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontStyle,
-                                      ),
-                                      fontSize: 13.0,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      InkWell(
-                        splashColor: Colors.transparent,
-                        focusColor: Colors.transparent,
-                        hoverColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                        onTap: () async {
-                          logFirebaseEvent(
-                              'PROFILE_PAGE_Create_Container_ON_TAP');
-
-                          context.pushNamed(ActivitiesWidget.routeName);
-                        },
-                        child: Container(
-                          width: 100.0,
-                          height: 80.0,
-                          decoration: BoxDecoration(
-                            color:
-                                FlutterFlowTheme.of(context).primaryBackground,
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            children: [
-                              Icon(
-                                Icons.create,
-                                color: FlutterFlowTheme.of(context).primaryText,
-                                size: 28.0,
-                              ),
-                              Text(
-                                'Create',
-                                style: FlutterFlowTheme.of(context)
-                                    .bodyMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontStyle,
-                                      ),
-                                      fontSize: 13.0,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      InkWell(
-                        splashColor: Colors.transparent,
-                        focusColor: Colors.transparent,
-                        hoverColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                        onTap: () async {
-                          logFirebaseEvent(
-                              'PROFILE_PAGE_Reminders_Container_ON_TAP');
-
-                          context.pushNamed(RemindersPageWidget.routeName);
-                        },
-                        child: Container(
-                          width: 100.0,
-                          height: 80.0,
-                          decoration: BoxDecoration(
-                            color:
-                                FlutterFlowTheme.of(context).primaryBackground,
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            children: [
-                              Icon(
-                                Icons.alarm,
-                                color: FlutterFlowTheme.of(context).primaryText,
-                                size: 28.0,
-                              ),
-                              Text(
-                                'Reminders',
-                                style: FlutterFlowTheme.of(context)
-                                    .bodyMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontStyle,
-                                      ),
-                                      fontSize: 13.0,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      InkWell(
-                        splashColor: Colors.transparent,
-                        focusColor: Colors.transparent,
-                        hoverColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                        onTap: () async {
-                          logFirebaseEvent(
-                              'PROFILE_PAGE_Profile_Container_ON_TAP');
-
-                          context.pushNamed(ProfileWidget.routeName);
-                        },
-                        child: Container(
-                          width: 100.0,
-                          height: 80.0,
-                          decoration: BoxDecoration(
-                            color:
-                                FlutterFlowTheme.of(context).primaryBackground,
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            children: [
-                              Icon(
-                                Icons.person_rounded,
-                                color: FlutterFlowTheme.of(context).primaryText,
-                                size: 28.0,
-                              ),
-                              Text(
-                                'Profile\n',
-                                style: FlutterFlowTheme.of(context)
-                                    .bodyMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontStyle,
-                                      ),
-                                      fontSize: 13.0,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+              wrapWithModel(
+                model: _model.packReadyTabBarModel,
+                updateCallback: () => safeSetState(() {}),
+                child: PackReadyTabBarWidget(
+                  shellNavigation: false,
                 ),
               ),
             ],
