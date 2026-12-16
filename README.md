@@ -46,6 +46,62 @@ Our user research found that 24 of 31 respondents packed from memory, while 19 o
 | Connections & Sharing | Manage connections and share supported packing content. |
 | Demo Subscription Plans | Demonstrate Free and Premium feature entitlements. |
 
+## Application Preview
+
+Explore Stow's interface, designed around intelligent planning,
+personalized organization, and efficient packing.
+
+<table>
+  <tr>
+    <th>Home Dashboard</th>
+    <th>Calendar</th>
+    <th>Connections</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/res/images/home.jpeg" width="240" alt="Home Dashboard" />
+    </td>
+    <td align="center">
+      <img src="docs/res/images/calendar.jpeg" width="240" alt="Calendar" />
+    </td>
+    <td align="center">
+      <img src="docs/res/images/connections.jpeg" width="240" alt="Connections" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center">Weather and packing progress</td>
+    <td align="center">Activity and trip scheduling</td>
+    <td align="center">Connections and sharing</td>
+  </tr>
+  <tr>
+    <th>Reminders</th>
+    <th>Packing History</th>
+    <th>Help Center</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/res/images/reminders.jpeg" width="240" alt="Reminders" />
+    </td>
+    <td align="center">
+      <img src="docs/res/images/history.jpeg" width="240" alt="Packing History" />
+    </td>
+    <td align="center">
+      <img src="docs/res/images/help-center.jpeg" width="240" alt="Help Center" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center">Smart reminder suggestions</td>
+    <td align="center">Saved trips and packing statistics</td>
+    <td align="center">User guides and FAQs</td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="https://stowapp.app/">
+    <strong>Explore Stow Live</strong>
+  </a>
+</p>
+
 ## Getting Started
 
 Access the [Stow web application](https://stowapp.app/) to get started.
