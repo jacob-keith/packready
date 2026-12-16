@@ -140,14 +140,21 @@ The repository includes a starter Flutter test setup. Planned metrics and A/B ex
 
 ## Project Status
 
-Stow is a student-developed pre-release application prepared for CSC305 final project evaluation. Demo subscriptions are intended to showcase feature access rather than live commercial billing.
+Stow is a student-developed application prepared for CSC305 final project evaluation. Demo subscriptions are intended to showcase feature access rather than live commercial billing.
 
 ## Contributors
 
-Developed by the Stow project team at the University of Rhode Island.
+Developed by the Stow project team at the University of
+Rhode Island as part of CSC305: Software Engineering.
 
-- Jacob Keith — Scrum Master and Application Contributor
-- [Repository Contributors](https://github.com/jacob-keith/packready/graphs/contributors)
+| Team Member | Role |
+|---|---|
+| Jacob Keith | Scrum Master & Software Developer |
+| Andrew Dawson | Development Team Member |
+| Mason Corbett | Development Team Member |
+| Proseth Sokha | Development Team Member |
+
+[View all repository contributions](https://github.com/jacob-keith/packready/graphs/contributors)
 
 ---
 
