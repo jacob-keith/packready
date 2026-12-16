@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/res/images/stowhomeicon3.png" alt="Stow app icon" width="140" />
+  <img src="https://raw.githubusercontent.com/jacob-keith/packready/flutterflow/assets/images/app_launcher_icon.png" alt="Stow app icon" width="140" />
 </p>
 
 <h1 align="center">Stow</h1>
