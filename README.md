@@ -1,15 +1,23 @@
-\<p align="center">   \<img src="assets/images/stowicondark.png" alt="Stow app icon" width="112" /> \</p>
+<p align="center">
+  <img src="assets/images/stowicondark.png" alt="Stow app icon" width="112" />
+</p>
 
-\<h1 align="center">Stow\</h1> \<p align="center">\<strong>Pack smarter. Stay prepared.\</strong>\</p> \<p align="center">An AI-powered packing and organization companion for travel, everyday activities, and outdoor adventures.\</p>
+<h1 align="center">Stow</h1>
+<p align="center"><strong>Pack smarter. Stay prepared.</strong></p>
+<p align="center">An AI-powered packing and organization companion for travel, everyday activities, and outdoor adventures.</p>
 
-\<p align="center">   \<a href="[https://app.stowapp.app/](https://app.stowapp.app/)">Website\</a> ·   \<a href="[https://stowapp.app/](https://stowapp.app/)">Launch Web App\</a> ·   \<a href="[https://github.com/jacob-keith/packready/wiki](https://github.com/jacob-keith/packready/wiki)">Developer Wiki\</a> \</p>
+<p align="center">
+  <a href="https://app.stowapp.app/">Website</a> ·
+  <a href="https://stowapp.app/">Launch Web App</a> ·
+  <a href="https://github.com/jacob-keith/packready/wiki">Developer Wiki</a>
+</p>
 
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white](https://img.shields.io/badge/Flutter-02569B?logo=flutter\&logoColor=white)" alt="Flutter" />
-&#x20; \<img src="[https://img.shields.io/badge/Dart-0175C2?logo=dart&logoColor=white](https://img.shields.io/badge/Dart-0175C2?logo=dart\&logoColor=white)" alt="Dart" />
-&#x20; \<img src="[https://img.shields.io/badge/Firebase-DD8500?logo=firebase&logoColor=white](https://img.shields.io/badge/Firebase-DD8500?logo=firebase\&logoColor=white)" alt="Firebase" />
-&#x20; \<img src="[https://img.shields.io/badge/FlutterFlow-6750A4?logoColor=white](https://img.shields.io/badge/FlutterFlow-6750A4?logoColor=white)" alt="FlutterFlow" />
-\</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Flutter-02569B?logo=flutter&amp;logoColor=white" alt="Flutter" />
+  <img src="https://img.shields.io/badge/Dart-0175C2?logo=dart&amp;logoColor=white" alt="Dart" />
+  <img src="https://img.shields.io/badge/Firebase-DD8500?logo=firebase&amp;logoColor=white" alt="Firebase" />
+  <img src="https://img.shields.io/badge/FlutterFlow-6750A4?logoColor=white" alt="FlutterFlow" />
+</p>
 
 ---
 
@@ -21,22 +29,22 @@ Developed collaboratively for **CSC305: Software Engineering at the University o
 
 ### Why Stow?
 
-Our user research found that 24 of 31 respondents packed from memory, while 19 of 31 identified excessive setup effort as a concern. Stow addresses these findings through accessible checklist creation, optional AI assistance, and reusable packing templates.
+Our user research found that 24 of 31 respondents packed from memory, while 19 of 31 identified excessive setup effort as a concern. Stow addresses these findings through accessible checklist creation, optional AI assistance, and reusable packing templates. See our [user research](docs/UserResearch.md).
 
 ## Core Features
 
-| Feature                 | Description                                                |
-| ----------------------- | ---------------------------------------------------------- |
-| AI Packing Assistant    | Intelligent packing recommendations and assisted planning. |
-| Packing Lists           | Create, customize, and check off items as you prepare.     |
-| Activity Templates      | Build reusable checklists for recurring activities.        |
-| Weather Insights        | Incorporate weather information into packing decisions.    |
-| Calendar & Reminders    | Organize upcoming activities and packing reminders.        |
-| Profile & Preferences   | Personalize the application and manage settings.           |
-| Packing History         | Revisit previous packing lists and activities.             |
-| Help Center             | Access FAQs and feature-specific user guides.              |
-| Connections & Sharing   | Manage connections and share supported packing content.    |
-| Demo Subscription Plans | Demonstrate Free and Premium feature entitlements.         |
+| Feature | Description |
+| --- | --- |
+| AI Packing Assistant | Intelligent packing recommendations and assisted planning. |
+| Packing Lists | Create, customize, and check off items as you prepare. |
+| Activity Templates | Build reusable checklists for recurring activities. |
+| Weather Insights | Incorporate weather information into packing decisions. |
+| Calendar & Reminders | Organize upcoming activities and packing reminders. |
+| Profile & Preferences | Personalize the application and manage settings. |
+| Packing History | Revisit previous packing lists and activities. |
+| Help Center | Access FAQs and feature-specific user guides. |
+| Connections & Sharing | Manage connections and share supported packing content. |
+| Demo Subscription Plans | Demonstrate Free and Premium feature entitlements. |
 
 ## Getting Started
 
@@ -52,14 +60,14 @@ For AI-assisted planning, activate the appropriate demo plan and enable AI Sugge
 
 ## Technology Stack
 
-| Layer              | Technologies                                              |
-| ------------------ | --------------------------------------------------------- |
-| Frontend           | Flutter, Dart, FlutterFlow                                |
-| Backend            | Firebase Authentication, Cloud Firestore, Cloud Functions |
-| Integrations       | AI services, weather and calendar integrations            |
-| Testing            | Multi-device emulators, Firebase Test Lab, Robo testing   |
-| Project Management | Git, GitHub, GitHub Projects, Agile Scrum                 |
-| Product Evaluation | HEART framework, Firebase Analytics, A/B test design      |
+| Layer | Technologies |
+| --- | --- |
+| Frontend | Flutter, Dart, FlutterFlow |
+| Backend | Firebase Authentication, Cloud Firestore, Cloud Functions |
+| Integrations | AI services, weather and calendar integrations |
+| Testing | Multi-device emulators, Firebase Test Lab, Robo testing |
+| Project Management | Git, GitHub, GitHub Projects, Agile Scrum |
+| Product Evaluation | HEART framework, Firebase Analytics, A/B test design |
 
 ## System Architecture
 
@@ -88,16 +96,16 @@ docs/       Project documentation
 
 ## Project Documentation
 
-| Resource                                                        | Description                                |
-| --------------------------------------------------------------- | ------------------------------------------ |
-| [Developer Wiki](https://github.com/jacob-keith/packready/wiki) | Technical documentation                    |
-| [User Research](docs/UserResearch.md)                           | Survey findings and design decisions       |
-| [User Personas](docs/PERSONAS.md)                               | Target audiences and user needs            |
-| [Business Plan](docs/BUSINESSPLAN.md)                           | Lean Canvas and business strategy          |
-| [Metrics](docs/METRICS.md)                                      | HEART framework and analytics              |
-| [A/B Testing](docs/ABTEST.md)                                   | Experiment hypotheses and evaluation plans |
-| [Test Cases](docs/TESTCASES.md)                                 | User story testing documentation           |
-| [Code of Conduct](docs/code_of_conduct.md)                      | Team collaboration practices               |
+| Resource | Description |
+| --- | --- |
+| [Developer Wiki](https://github.com/jacob-keith/packready/wiki) | Technical documentation |
+| [User Research](docs/UserResearch.md) | Survey findings and design decisions |
+| [User Personas](docs/PERSONAS.md) | Target audiences and user needs |
+| [Business Plan](docs/BUSINESSPLAN.md) | Lean Canvas and business strategy |
+| [Metrics](docs/METRICS.md) | HEART framework and analytics |
+| [A/B Testing](docs/ABTEST.md) | Experiment hypotheses and evaluation plans |
+| [Test Cases](docs/TESTCASES.md) | User story testing documentation |
+| [Code of Conduct](docs/code_of_conduct.md) | Team collaboration practices |
 
 ## Development Workflow
 
@@ -143,4 +151,4 @@ Developed by the Stow project team at the University of Rhode Island.
 
 ---
 
-\<p align="center">\<strong>Stow\</strong> · University of Rhode Island · CSC305 · Fall 2026\</p>
+<p align="center"><strong>Stow</strong> · University of Rhode Island · CSC305 · Fall 2026</p>
